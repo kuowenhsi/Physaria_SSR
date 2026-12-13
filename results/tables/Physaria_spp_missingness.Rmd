@@ -1,0 +1,171 @@
+---
+title: "Physaria microsatellite genotyping and missingness"
+output:
+  html_document:
+    toc: true
+    self_contained: true
+params:
+  input_file: "../../data/microsatellite/Physaria_spp_with_all_18_markers_named.txt"
+---
+
+```{r setup, include=FALSE}
+library(ggplot2)
+knitr::opts_chunk$set(echo = FALSE, fig.align = "center")
+
+lines <- readLines(params$input_file)
+fields <- strsplit(trimws(lines[nzchar(trimws(lines))]), "[[:space:]]+")
+markers <- fields[[1]]
+samples <- fields[-1]
+stopifnot(
+  length(markers) == 18L,
+  !anyDuplicated(markers),
+  all(lengths(samples) == 3L + 2L * length(markers))
+)
+
+records <- do.call(rbind, samples)
+individuals <- records[, 1]
+stopifnot(!anyDuplicated(individuals), all(grepl("^[A-Z]+_[0-9]{2}_[0-9]+$", individuals)))
+populations <- sub("_[0-9]+$", "", individuals)
+alleles <- matrix(as.integer(records[, -(1:3)]), nrow = nrow(records))
+stopifnot(!anyNA(alleles))
+first <- seq.int(1L, ncol(alleles), by = 2L)
+missing <- alleles[, first] == -9L | alleles[, first + 1L] == -9L
+colnames(missing) <- markers
+markers <- sort(markers)
+missing <- missing[, markers, drop = FALSE]
+
+percent <- function(x) sprintf("%.2f%%", 100 * x)
+rate_cell <- function(x) {
+  palette <- grDevices::colorRampPalette(c("#FFFFFF", "#EDAA92", "#A63B25"))(101)
+  colour <- palette[1L + round(100 * x)]
+  ink <- ifelse(x >= 0.75, "#FFFFFF", "#222222")
+  sprintf('<span class="rate-cell" style="background:%s;color:%s">%s</span>',
+          colour, ink, percent(x))
+}
+groups <- split(seq_along(individuals), populations)
+species_by_region <- c(
+  AR = "P. ouachitensis", MO = "P. filiformis", TX = "P. gracilis",
+  EX = "P. globosa", IN = "P. globosa", KY = "P. globosa",
+  TNE = "P. globosa", TNW = "P. globosa", TR = "P. globosa"
+)
+species <- unname(species_by_region[sub("_.*$", "", names(groups))])
+stopifnot(!anyNA(species))
+population_summary <- data.frame(
+  Population = names(groups),
+  Species = species,
+  Samples = lengths(groups),
+  `Missing genotypes` = vapply(groups, function(i) sum(missing[i, , drop = FALSE]), integer(1)),
+  `Total genotypes` = lengths(groups) * length(markers),
+  check.names = FALSE
+)
+population_summary[["Missing rate"]] <- rate_cell(
+  population_summary[["Missing genotypes"]] / population_summary[["Total genotypes"]]
+)
+population_marker_rates <- t(vapply(
+  groups, function(i) colMeans(missing[i, , drop = FALSE]),
+  setNames(numeric(length(markers)), markers)
+))
+sample_missing_rates <- rowMeans(missing)
+population_summary[["Sample missing-rate range"]] <- paste0(
+  '<span class="rate-range">',
+  rate_cell(vapply(groups, function(i) min(sample_missing_rates[i]), numeric(1))),
+  " &ndash; ",
+  rate_cell(vapply(groups, function(i) max(sample_missing_rates[i]), numeric(1))),
+  "</span>"
+)
+population_summary[markers] <- lapply(as.data.frame(population_marker_rates), rate_cell)
+population_summary <- population_summary[
+  order(population_summary$Species, population_summary$Population), , drop = FALSE
+]
+marker_summary <- data.frame(
+  Marker = markers,
+  `Missing genotypes` = colSums(missing),
+  `Total genotypes` = nrow(missing),
+  `Missing rate` = rate_cell(colMeans(missing)),
+  check.names = FALSE,
+  row.names = NULL
+)
+```
+
+The dataset contains `r length(individuals)` individuals from `r length(groups)`
+populations genotyped at `r length(markers)` microsatellite markers.
+Overall, `r sum(missing)` of `r length(missing)` individual-marker genotypes
+are missing (`r percent(mean(missing))`).
+
+A genotype is counted as missing when either allele is coded `-9`. For each
+population, the missing rate is the number of missing genotypes divided by the
+number of individuals times the number of markers. This is also the mean of the
+individual missing rates within that population.
+
+## Sample size and missing rate by population
+
+Each marker column gives the percentage of individuals in that population with
+a missing genotype at that marker. The sample missing-rate range is the lowest and highest individual missing rate
+within the population. Each individual rate is the fraction of its 18 genotypes
+that are missing. Missing-rate cells in both tables use a
+white-to-dark-red scale from 0% to 100%.
+
+<style>
+.rate-cell {
+  display: block;
+  padding: 0.2em 0.35em;
+  text-align: right;
+}
+.rate-range {
+  white-space: nowrap;
+}
+.rate-range .rate-cell {
+  display: inline-block;
+}
+</style>
+
+<div style="overflow-x: auto;">
+
+```{r population-summary}
+knitr::kable(population_summary, row.names = FALSE, escape = FALSE)
+```
+
+</div>
+
+## Missing rate by marker
+
+The denominator for each marker is the total number of individuals.
+
+```{r marker-summary}
+knitr::kable(marker_summary, row.names = FALSE, escape = FALSE)
+```
+
+## Missing genotype heatmap
+
+Each tile represents one genotype. Individuals are listed by their full sample
+IDs within each population, and markers are sorted by name.
+
+```{r heatmap, fig.width=9, fig.height=1.2 + 0.115 * length(individuals) + 0.40 * length(groups), out.width="100%", dpi=130}
+heatmap_data <- data.frame(
+  Marker = factor(rep(markers, each = length(individuals)), levels = markers),
+  Individual = factor(rep(individuals, times = length(markers)),
+                      levels = rev(sort(individuals))),
+  Population = rep(populations, times = length(markers)),
+  Status = factor(ifelse(as.vector(missing), "Missing", "Called"),
+                  levels = c("Called", "Missing"))
+)
+
+ggplot(heatmap_data, aes(Marker, Individual, fill = Status)) +
+  geom_tile(colour = "white", linewidth = 0.15) +
+  facet_wrap(vars(Population), ncol = 1, scales = "free_y", space = "free_y",
+             strip.position = "right") +
+  scale_fill_manual(values = c(Called = "#DCE7EC", Missing = "#A63B25"), drop = FALSE) +
+  scale_x_discrete(expand = c(0, 0)) +
+  scale_y_discrete(expand = c(0, 0)) +
+  labs(x = "Marker", y = "Individual", fill = "Genotype") +
+  theme_bw(base_size = 11) +
+  theme(
+    axis.text.x = element_text(angle = 60, hjust = 1, size = 7),
+    axis.text.y = element_text(size = 6),
+    panel.grid = element_blank(),
+    panel.spacing.y = grid::unit(0, "pt"),
+    strip.text = element_text(face = "bold"),
+    legend.position = "top"
+  )
+```
+

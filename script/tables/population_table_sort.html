@@ -1,0 +1,40 @@
+<style>
+th button.sort-column{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+.sort-column::after{content:" ⇅";color:#526471}
+th[aria-sort="ascending"] .sort-column::after{content:" ↑"}
+th[aria-sort="descending"] .sort-column::after{content:" ↓"}
+</style>
+<script>
+(() => {
+  const table = document.querySelector(".table-wrap table");
+  const body = table.tBodies[0];
+  const headers = Array.from(table.tHead.rows[0].cells);
+  const rows = Array.from(body.rows);
+  const collator = new Intl.Collator("en", {numeric:true});
+  headers.forEach((header, column) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sort-column";
+    while (header.firstChild && header.firstChild.nodeName !== "SUP") {
+      button.appendChild(header.firstChild);
+    }
+    header.prepend(button);
+    button.addEventListener("click", () => {
+      const ascending = header.getAttribute("aria-sort") !== "ascending";
+      headers.forEach(cell => cell.removeAttribute("aria-sort"));
+      header.setAttribute("aria-sort", ascending ? "ascending" : "descending");
+      const entries = rows.map(row => {
+        const value = row.cells[column].textContent.trim();
+        return { row, value: column === 0 ? value : (value ? Number(value) : NaN) };
+      });
+      entries.sort((a, b) => {
+        if (Number.isNaN(a.value)) return Number.isNaN(b.value) ? 0 : 1;
+        if (Number.isNaN(b.value)) return -1;
+        const cmp = column === 0 ? collator.compare(a.value, b.value) : a.value - b.value;
+        return ascending ? cmp : -cmp;
+      });
+      body.append(...entries.map(entry => entry.row));
+    });
+  });
+})();
+</script>

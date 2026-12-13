@@ -1,0 +1,562 @@
+Define the genetic structure of populations by simulated annealing
+-------------------------------
+SAMOVA 2.0 implements an approach to define groups of populations that are 
+geographically homogeneous and maximally differentiated from each other. 
+The method is based on a simulated annealing procedure that aims at maximizing 
+the proportion of total genetic variance due to differences between groups of 
+populations (SAMOVA, Spatial Analysis of MOlecular VAriance).
+SAMOVA 2.0 can also be used to identify groups of populations that are
+maximally differentiated without geographical constraint (the populations 
+in the groups are not necessarily adjacent) 
+-------------------------------
+
+
+---------------------------------
+Reading the geographic input file !
+"IN_01"	0	0.987088
+"KY_02"	0.035755	0.997584
+"KY_01"	0.0362995	1
+"KY_03"	0.0354313	0.997212
+"KY_04"	0.0355295	0.994667
+"KY_05"	0.0375553	0.990982
+"KY_06"	0.0406073	0.987819
+"TNE_02"	0.0234407	0.947544
+"TNE_01"	0.0208089	0.949313
+"TNW_04"	0.011626	0.945001
+"TNW_05"	0.0118328	0.945126
+"TNW_03"	0.010922	0.945881
+"TNW_02"	0.00841932	0.949852
+"TNW_01"	0.00778618	0.952649
+
+
+---------------------------------
+
+Random generator initialized with : 255
+
+
+---------------------------------
+Searching the genetic structure automatically
+Number of groups                    =  2
+Number of independent SA processes  =  100
+Number of steps in SA process       =  10000
+Exp. factor in SA process           =  0.915811
+DataType                            =  2
+Molecular distance                  =  0
+Gamma a value                       =  0.17
+
+
+---------------------------------
+Comparing input files
+Number of samples matches : (14) and (14)
+
+
+---------------------------------
+Groups found below are geographically homogeneous
+
+
+-------- WITH GEO --------
+
+
+SA process: 0
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 1
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 2
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 3
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 4
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 5
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 6
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 7
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 8
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 9
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 10
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 11
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 12
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 13
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 14
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 15
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 16
+Group 0: 0 1 2 3 4 5 6 8 9 10 11 12 13 	Group 1: 7 	initFCT: 0.0412085
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 17
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 18
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 19
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 20
+Group 0: 0 1 2 3 4 6 7 8 9 10 11 12 13 	Group 1: 5 	initFCT: -0.0413314
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 21
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 22
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 23
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 24
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 25
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 26
+Group 0: 0 1 2 3 4 5 7 8 9 10 11 12 13 	Group 1: 6 	initFCT: -0.0496071
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 27
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 28
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 29
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 30
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 31
+Group 0: 0 1 2 3 4 5 6 8 9 10 11 12 13 	Group 1: 7 	initFCT: 0.0412085
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 32
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 33
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 34
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 35
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 36
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 37
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 38
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 39
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 40
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 41
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 42
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 43
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 44
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 45
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 46
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 47
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 48
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 49
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 50
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 51
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 52
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 53
+Group 0: 0 1 2 3 4 5 6 8 9 10 11 12 13 	Group 1: 7 	initFCT: 0.0412085
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 54
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 55
+Group 0: 0 1 2 3 4 5 6 8 9 10 11 12 13 	Group 1: 7 	initFCT: 0.0412085
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 56
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 57
+Group 0: 0 1 2 3 4 5 6 8 9 10 11 12 13 	Group 1: 7 	initFCT: 0.0412085
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 58
+Group 0: 0 1 2 3 4 5 7 8 9 10 11 12 13 	Group 1: 6 	initFCT: -0.0496071
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 59
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 60
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 61
+Group 0: 0 1 2 3 4 5 7 8 9 10 11 12 13 	Group 1: 6 	initFCT: -0.0496071
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 62
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 63
+Group 0: 0 1 2 3 4 5 6 8 9 10 11 12 13 	Group 1: 7 	initFCT: 0.0412085
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 64
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 65
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 66
+Group 0: 0 1 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 2 	initFCT: -0.0168037
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 67
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 68
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 69
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 70
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 71
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 72
+Group 0: 0 1 2 3 4 5 7 8 9 10 11 12 13 	Group 1: 6 	initFCT: -0.0496071
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 73
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 74
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 75
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 76
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 77
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 78
+Group 0: 0 1 2 3 4 6 7 8 9 10 11 12 13 	Group 1: 5 	initFCT: -0.0413314
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 79
+Group 0: 1 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 0 	initFCT: 0.0554489
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 80
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 81
+Group 0: 0 1 2 4 5 6 7 8 9 10 11 12 13 	Group 1: 3 	initFCT: -0.0389855
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 82
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 83
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 84
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 85
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 86
+Group 0: 0 2 3 4 5 6 7 8 9 10 11 12 13 	Group 1: 1 	initFCT: -0.0283089
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 87
+Group 0: 0 1 2 3 5 6 7 8 9 10 11 12 13 	Group 1: 4 	initFCT: -0.0824362
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 88
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 89
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 90
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 91
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 12 13 	Group 1: 11 	initFCT: 0.0375477
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 92
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 93
+Group 0: 0 1 2 3 4 5 7 8 9 10 11 12 13 	Group 1: 6 	initFCT: -0.0496071
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 94
+Group 0: 0 1 2 3 4 5 6 7 8 9 11 12 13 	Group 1: 10 	initFCT: -0.0513726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 95
+Group 0: 0 1 2 3 4 5 6 7 8 10 11 12 13 	Group 1: 9 	initFCT: -0.0301257
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 96
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 13 	Group 1: 12 	initFCT: -0.0185925
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 97
+Group 0: 0 1 2 3 4 5 7 8 9 10 11 12 13 	Group 1: 6 	initFCT: -0.0496071
+Group 0: 7 8 9 10 11 12 13 	Group 1: 0 1 2 3 4 5 6 	bestFCT: 0.168884
+
+
+SA process: 98
+Group 0: 0 1 2 3 4 5 6 8 9 10 11 12 13 	Group 1: 7 	initFCT: 0.0412085
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+SA process: 99
+Group 0: 0 1 2 3 4 5 6 7 8 9 10 11 12 	Group 1: 13 	initFCT: 0.105881
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 8 9 10 11 12 13 	bestFCT: 0.168884
+
+
+---------------------------------
+Final configuration of groups
+Group 0	7	0 1 2 3 4 5 6 	Group 1	7	7 8 9 10 11 12 13 	0.168884

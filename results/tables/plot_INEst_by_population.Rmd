@@ -1,0 +1,203 @@
+---
+title: "Population-level INEST results"
+subtitle: "Physaria globosa microsatellite data"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    self_contained: true
+params:
+  burn_in: 500000
+  expected_iterations: 5000000
+---
+
+```{r setup, include=FALSE}
+library(ggplot2)
+knitr::opts_chunk$set(fig.width = 10, fig.height = 6, dpi = 120)
+theme_set(theme_minimal(base_size = 12))
+folder <- file.path("..", "..", "data", "microsatellite", "inest_by_population")
+inputs <- list.files(folder, "_INEST[.]txt$", full.names = TRUE)
+populations <- sub("_INEST[.]txt$", "", basename(inputs))
+stopifnot(length(inputs) > 0L)
+
+summarize <- function(draws) {
+  interval <- quantile(draws, c(.025, .975), names = FALSE)
+  data.frame(Mean = mean(draws), Lower = interval[1], Upper = interval[2])
+}
+
+read_dic <- function(path) {
+  if (!file.exists(path)) return(NA_real_)
+  line <- grep("^DIC:", readLines(path, warn = FALSE), value = TRUE)
+  stopifnot(length(line) == 1L)
+  as.numeric(sub("^DIC:", "", line))
+}
+
+read_population <- function(input, population) {
+  header <- scan(input, nlines = 1, quiet = TRUE)
+  loci <- trimws(readLines(input, n = header[2] + 1L)[-1])
+  candidates <- Sys.glob(file.path(folder, paste0(population, "_INEST*_nfb.hyp")))
+  status <- data.frame(Population = population, Individuals = header[1],
+                       Status = "Input only", Last_iteration = NA_integer_,
+                       Retained_draws = 0L, Loci = NA_integer_,
+                       DIC_nfb = NA_real_, DIC_nb = NA_real_, Output = "")
+  if (!length(candidates)) return(list(status = status))
+
+  runs <- lapply(candidates, read.delim, check.names = FALSE)
+  last <- vapply(runs, function(run) max(run[[1]]), numeric(1))
+  selected <- order(last, file.info(candidates)$mtime, decreasing = TRUE)[1]
+  hyp <- runs[[selected]]
+  stem <- sub("[.]hyp$", "", candidates[selected])
+  status$Output <- basename(stem)
+  status$Last_iteration <- last[selected]
+  if (last[selected] < params$expected_iterations) {
+    status$Status <- "Incomplete trace"
+    return(list(status = status))
+  }
+
+  read_trace <- function(extension) {
+    trace <- read.delim(paste0(stem, ".", extension), check.names = FALSE)
+    stopifnot(identical(trace[[1]], hyp[[1]]))
+    trace
+  }
+  keep <- hyp[[1]] > params$burn_in
+  stopifnot(sum(keep) > 1, all(diff(hyp[[1]]) > 0))
+  pjk <- read_trace("pjk")
+  bj <- read_trace("bj")
+  null_cols <- grep("^p\\[[0-9]+,0\\]$", names(pjk), value = TRUE)
+  indices <- as.integer(sub("^p\\[([0-9]+),0\\]$", "\\1", null_cols))
+  failure_cols <- sprintf("b[%d]", indices)
+  stopifnot(length(indices) > 0, all(indices %in% seq_along(loci)),
+            setequal(failure_cols, names(bj)[-1]))
+  null <- pjk[keep, null_cols, drop = FALSE]
+  failure <- bj[keep, failure_cols, drop = FALSE]
+  average_f <- hyp[["Avg(Fi)"]][keep]
+  mean_f <- hyp[["MeanF"]][keep]
+  stopifnot(all(is.finite(c(as.matrix(null), as.matrix(failure), average_f, mean_f))))
+
+  status$Status <- "Complete trace"
+  status$Retained_draws <- sum(keep)
+  status$Loci <- length(indices)
+  status$DIC_nfb <- read_dic(paste0(stem, ".dic"))
+  nb <- Sys.glob(file.path(folder, paste0(population, "_INEST*_nb.dic")))
+  if (length(nb) == 1L) status$DIC_nb <- read_dic(nb)
+
+  draw_summary <- list("Null allele frequency (N)" = rowMeans(null),
+                       "Genotyping failure (b)" = rowMeans(failure),
+                       "Corrected inbreeding (MeanF)" = mean_f,
+                       "Sample mean inbreeding (Avg(Fi))" = average_f)
+  estimates <- do.call(rbind, lapply(names(draw_summary), function(metric) {
+    cbind(Population = population, Metric = metric, summarize(draw_summary[[metric]]))
+  }))
+  locus_summary <- function(draws, metric) {
+    cbind(Population = population, Locus = loci[indices], Metric = metric,
+          do.call(rbind, lapply(draws, summarize)))
+  }
+  by_locus <- rbind(locus_summary(null, names(draw_summary)[1]),
+                    locus_summary(failure, names(draw_summary)[2]))
+  trace <- data.frame(Population = population, Iteration = hyp[[1]], Inbreeding = hyp[["Avg(Fi)"]])
+  list(status = status, estimates = estimates, by_locus = by_locus, trace = trace, loci = loci)
+}
+
+results <- Map(read_population, inputs, populations)
+combine <- function(field) do.call(rbind, lapply(results, "[[", field))
+status <- combine("status")
+estimates <- combine("estimates")
+by_locus <- combine("by_locus")
+traces <- combine("trace")
+locus_order <- unique(unlist(lapply(results, "[[", "loci")))
+metric_order <- unique(estimates$Metric)
+status$Delta_DIC <- status$DIC_nb - status$DIC_nfb
+paired <- is.finite(status$Delta_DIC)
+```
+
+## Population estimates
+
+The full Bayesian individual inbreeding model (`nfb`) was fitted separately for each population. This report summarizes **`r sum(status$Status == "Complete trace")` of `r nrow(status)` populations**. Points are posterior means and bars are equal-tailed 95% credible intervals.
+
+```{r population-plot, fig.alt="Posterior means and credible intervals for null allele frequency, genotyping failure, and corrected inbreeding by population"}
+forest <- subset(estimates, Metric %in% metric_order[1:3])
+forest$Population <- factor(forest$Population, levels = rev(populations))
+forest$Metric <- factor(forest$Metric, levels = metric_order[1:3])
+ggplot(forest, aes(Mean, Population)) +
+  geom_segment(aes(x = Lower, xend = Upper, yend = Population), colour = "#457985", linewidth = .65) +
+  geom_point(colour = "#104b5b", size = 2.2) +
+  facet_wrap(vars(Metric), scales = "free_x", nrow = 1) +
+  expand_limits(x = 0) +
+  labs(x = "Posterior estimate", y = NULL) +
+  theme(panel.grid.minor = element_blank(), panel.spacing.x = grid::unit(1, "lines"))
+```
+
+`N` and `b` are means across loci estimated in that population. For each retained draw, the report averages the null allele frequencies `p[j,0]` and the genotyping failure probabilities `b[j]` separately. INEST omits some locus indices in some runs, so the marker set can differ across populations. The coverage table lists each run's locus count.
+
+For a manuscript table with one estimate per population, use the posterior mean and 95% credible interval of `MeanF` and define this population-level estimate as $F_{IS}^{\prime}$. At each draw, `MeanF` is the mean of the fitted beta distribution of individual inbreeding coefficients, $a_f/(a_f+b_f)$. `Avg(Fi)` is the arithmetic mean of the fitted coefficients for the individuals actually genotyped at that draw. Both summaries come from the same `nfb` model, which accounts for null alleles and genotyping failure. Use `Avg(Fi)` when describing the sampled individuals. Each interval is calculated from the draws of the quantity shown. [Chybicki et al. (2011)](https://doi.org/10.1038/hdy.2011.51)
+
+```{r population-table}
+format_interval <- function(mean, lower, upper) {
+  sprintf("%.3f [%.3f, %.3f]", mean, lower, upper)
+}
+summary_table <- data.frame(Population = status$Population[status$Status == "Complete trace"])
+for (metric in metric_order) {
+  rows <- subset(estimates, Metric == metric)
+  rows <- rows[match(summary_table$Population, rows$Population), ]
+  summary_table[[metric]] <- format_interval(rows$Mean, rows$Lower, rows$Upper)
+}
+knitr::kable(summary_table, caption = "Posterior mean [95% credible interval]")
+```
+
+## Locus-level estimates
+
+Tiles show posterior means using a shared scale. Gray cells indicate loci without an estimate in that run.
+
+```{r heatmaps, fig.height=6.3, fig.alt="Heatmaps of null allele frequency and genotyping failure by population and locus"}
+heatmap <- merge(expand.grid(Population = unique(by_locus$Population), Locus = locus_order,
+                             Metric = metric_order[1:2]),
+                 by_locus, by = c("Population", "Locus", "Metric"), all.x = TRUE)
+ggplot(heatmap, aes(factor(Locus, levels = locus_order),
+                    factor(Population, levels = rev(populations)), fill = Mean)) +
+  geom_tile(colour = "white", linewidth = .25) +
+  facet_wrap(vars(factor(Metric, levels = metric_order[1:2])), nrow = 1) +
+  scale_fill_viridis_c(na.value = "grey88", name = "Posterior mean") +
+  labs(x = "Locus", y = NULL) +
+  theme(panel.grid = element_blank(), legend.position = "bottom",
+        axis.text.x = element_text(angle = 60, hjust = 1))
+```
+
+<details>
+<summary>Show locus-level posterior estimates and intervals</summary>
+
+```{r locus-table}
+locus_table <- by_locus[c("Population", "Locus", "Metric")]
+locus_table$Estimate <- format_interval(by_locus$Mean, by_locus$Lower, by_locus$Upper)
+knitr::kable(locus_table)
+```
+
+</details>
+
+## Run coverage and model comparison
+
+Runs enter the summary if their trace reaches iteration `r format(params$expected_iterations, big.mark = ",", scientific = FALSE)`. The report uses draws after iteration `r format(params$burn_in, big.mark = ",", scientific = FALSE)`, matching the cutoff in the existing pooled report. If multiple `nfb` traces exist for a population, the report uses the longest, breaking ties by modification time.
+
+The folder contains paired `nfb` and `nb` DIC values for **`r sum(paired)` populations**. A paired comparison is needed to assess whether DIC favors including inbreeding. DIC values from different populations describe fits to different datasets.
+
+```{r coverage}
+coverage <- status
+if (!any(paired)) coverage <- coverage[setdiff(names(coverage), c("DIC_nb", "Delta_DIC"))]
+names(coverage) <- gsub("_", " ", names(coverage))
+knitr::kable(coverage, digits = 3)
+```
+
+## Inbreeding traces
+
+Each panel shows every 20th saved value of `Avg(Fi)` for display. The dashed line marks the burn-in cutoff. Posterior summaries use all retained draws. These plots show within-chain behavior from one selected run per population.
+
+```{r traces, fig.height=8, fig.alt="Trace of sample-average inbreeding by population with the burn-in cutoff"}
+display <- traces[ave(traces$Iteration, traces$Population, FUN = seq_along) %% 20 == 1 &
+                    traces$Iteration > 0, ]
+ggplot(display, aes(Iteration / 1e6, Inbreeding)) +
+  geom_line(colour = "#176B82", linewidth = .25, alpha = .8) +
+  geom_vline(xintercept = params$burn_in / 1e6, linetype = "dashed", colour = "grey35") +
+  facet_wrap(vars(Population), ncol = 4) +
+  labs(x = "Iteration (millions)", y = "Sample-average inbreeding")
+```
+

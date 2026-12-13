@@ -1,0 +1,212 @@
+---
+title: "STRUCTURE convergence across K | batch_c2jjru_l unique seeds"
+output:
+  html_document:
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, fig.width = 10, fig.height = 6)
+batch_root <- "../../results/structure_batches"
+batch_dirs <- file.path(batch_root, "batch_c2jjru_l")
+batch_labels <- "A"
+post <- 601:1600
+ks <- 1:13
+q_tol <- 0.01
+like_tol <- 10
+
+read_run <- function(k, final, label) {
+  stem <- sub("_f$", "", final)
+  lines <- readLines(paste0(stem, ".log"), warn = FALSE)
+  seed <- as.integer(sub("^.*seed=([0-9]+)$", "\\1", lines[1L]))
+  stopifnot(is.finite(seed))
+  stopifnot(any(grepl("1000000 iterations + 600000 burnin", lines, fixed = TRUE)))
+  rows <- grep("^\\s*[0-9]+:\\s+", lines, value = TRUE)
+  end <- match(TRUE, grepl("^\\s*1600000:", rows))
+  if (is.na(end)) end <- length(rows)
+  fields <- strsplit(trimws(rows[seq_len(end)]), "\\s+")
+  iteration <- as.integer(sub(":$", "", vapply(fields, `[[`, "", 1)))
+  stopifnot(identical(iteration, seq_len(end) * 1000L))
+  trace <- t(vapply(fields, function(row) {
+    tokens <- row[seq_len(k + 2L) + 1L]
+    as.numeric(replace(tokens, tokens == "--", NA_character_))
+  }, numeric(k + 2L)))
+  stopifnot(all(is.finite(trace[which(iteration > 600000L), ])))
+  if (end < 1600L) trace <- rbind(trace, matrix(NA_real_, 1600L - end, ncol(trace)))
+  lines <- readLines(final, warn = FALSE)
+  start <- match("Inferred ancestry of individuals:", trimws(lines))
+  rows <- lines[start + 1L + seq_len(349L)]
+  stopifnot(identical(as.integer(sub("^\\s*([0-9]+).*", "\\1", rows)), seq_len(349L)))
+  q <- do.call(rbind, strsplit(trimws(sub("^[^:]+:", "", rows)), "\\s+"))
+  stopifnot(ncol(q) == k)
+  q <- matrix(as.numeric(q), ncol = k)
+  stopifnot(all(is.finite(q)), all(abs(rowSums(q) - 1) <= 0.0005 * k + 1e-8))
+  list(trace = trace, q = q / rowSums(q), file = final, seed = seed,
+       last_iteration = end * 1000L,
+       id = paste0(label, "-", sub("^K[0-9]+_run", "", basename(stem))))
+}
+
+distance_q <- function(a, b) {
+  k <- ncol(a)
+  cost <- as.matrix(stats::dist(rbind(t(a), t(b)), method = "manhattan"))[seq_len(k), k + seq_len(k), drop = FALSE] / nrow(a)
+  match <- clue::solve_LSAP(cost)
+  mean(cost[cbind(seq_len(k), as.integer(match))])
+}
+
+ess <- function(x) {
+  x <- x[is.finite(x)]
+  if (length(x) < 20L || sd(x) == 0) return(NA_real_)
+  rho <- as.numeric(acf(x, lag.max = length(x) - 1, plot = FALSE)$acf)
+  even <- seq(2L, length(rho), by = 2L)
+  pairs <- rho[even - 1L] + rho[even]
+  pairs <- head(pairs, match(TRUE, pairs <= 0, nomatch = length(pairs) + 1L) - 1L)
+  length(x) / max(1, -1 + 2 * sum(cummin(pairs)))
+}
+window_range <- function(x) {
+  means <- na.omit(colMeans(matrix(x, nrow = 200)))
+  if (length(means) < 2L) return(NA_real_)
+  diff(range(means))
+}
+smooth <- function(x) stats::filter(x, rep(1 / 51, 51))
+
+analyze <- function(k) {
+  runs <- unlist(Map(function(dir, label) {
+    count <- 100L
+    files <- file.path(dir, sprintf("K%02d_run%02d_f", k, seq_len(count)))
+    stopifnot(all(file.exists(files)))
+    lapply(files[file.size(files) > 0], function(file) read_run(k, file, label))
+  }, batch_dirs, batch_labels), recursive = FALSE)
+  seeds <- vapply(runs, `[[`, 0L, "seed")
+  last <- vapply(runs, `[[`, 0L, "last_iteration")
+  # Keep the more complete log, with the original batch first on ties.
+  preference <- order(-last)
+  keep <- sort(preference[!duplicated(seeds[preference])])
+  dropped <- runs[setdiff(seq_along(runs), keep)]
+  runs <- runs[keep]
+  ids <- vapply(runs, `[[`, "", "id")
+  like <- sapply(runs, function(run) run$trace[post, k + 2L])
+  alpha <- sapply(runs, function(run) run$trace[, 1L])
+  scores <- colMeans(like)
+  d <- matrix(0, length(ids), length(ids), dimnames = list(ids, ids))
+  for (i in 2:length(ids)) {
+    for (j in seq_len(i - 1L)) {
+      d[i, j] <- d[j, i] <- distance_q(runs[[i]]$q, runs[[j]]$q)
+    }
+  }
+  eligible <- which(max(scores, na.rm = TRUE) - scores <= like_tol)
+  groups <- list(eligible)
+  if (length(eligible) > 1L) {
+    clusters <- cutree(hclust(as.dist(d[eligible, eligible]), method = "complete"), h = q_tol)
+    groups <- unname(split(eligible, clusters))
+  }
+  best <- order(-lengths(groups), -vapply(groups, function(g) mean(scores[g]), 0))[1L]
+  selected <- groups[[best]]
+  list(k = k, ids = ids, runs = runs, dropped = dropped,
+       like = like, alpha = alpha, scores = scores, d = d,
+       eligible = eligible, selected = selected)
+}
+analyses <- lapply(ks, analyze)
+summary <- do.call(rbind, lapply(analyses, function(a) {
+  data.frame(K = a$k, Runs = length(a$ids), Duplicate_seeds = length(a$dropped),
+             Incomplete_logs = sum(is.na(a$scores)), High_band = length(a$eligible),
+             Selected = length(a$selected), Replicates = paste(a$ids[a$selected], collapse = ", "),
+             Best_LnLike = max(a$scores, na.rm = TRUE), Selected_mean_LnLike = mean(a$scores[a$selected]),
+             Selected_max_Q_difference = max(a$d[a$selected, a$selected]),
+             Overall_max_Q_difference = max(a$d))
+}))
+```
+
+**Jump to K:** `r paste(sprintf("[K = %d](#k-%d)", ks, ks), collapse = " · ")`
+
+## Summary {#summary}
+
+Replicate IDs refer to batch_c2jjru_l. Within each K, duplicate seeds are resolved by keeping the longest log, then the lowest replicate number.
+
+“High likelihood” means within **10 log-likelihood units** of the highest mean logged post-burn-in likelihood at the same K. Within that band, complete-linkage clustering groups runs whose pairwise ancestry differences are at most **1 percentage point** per individual and cluster. The largest group is selected, with ties broken by higher mean log likelihood. A group of one indicates that no other eligible run met the ancestry agreement rule for that solution.
+
+These are descriptive cutoffs for selecting comparable results. Stable traces and recurrence support reproducibility under these settings, while distinct stable bands or large ancestry differences indicate disagreement. At K = 1, ancestry agreement is automatic because every individual has one cluster.
+
+```{r summary}
+knitr::kable(summary, digits = 5, row.names = FALSE, col.names = c(
+  "K", "Unique seeds", "Duplicate seeds removed", "Incomplete logs",
+  "Runs in high band", "Selected runs", "Replicate IDs",
+  "Best mean Ln Like", "Selected mean Ln Like",
+  "Max ancestry difference, selected", "Max ancestry difference, all runs"
+))
+```
+
+## Methods
+
+Complete logs contain 600 burn-in and 1,000 post-burn-in checkpoints logged every 1,000 iterations. Trace plots use 51-checkpoint rolling means, calculated separately for burn-in and sampling. The five-window range measures the spread across equal post-burn-in windows. ESS uses the reference report's initial positive and monotone sequence calculation for logged checkpoints. STRUCTURE suppresses likelihood during burn-in.
+
+Runs with truncated console logs contribute final ancestry estimates to the heatmap and available checkpoints to the trace and ESS diagnostics. Only complete windows contribute to the window range. Selection uses complete likelihood traces, so the mean likelihood is blank for truncated logs.
+
+
+The individual ancestry comparison includes all 349 individuals. For each pair of runs, the assignment algorithm finds the cluster-label match that minimizes the mean absolute difference across individuals and clusters. This gives the same objective as testing every permutation and works at larger K. Heatmaps use a common scale and show final ancestry estimates.
+
+```{r sections, results='asis'}
+heat_limit <- max(vapply(analyses, function(a) max(a$d), 0))
+palette <- hcl.colors(64, "YlOrRd", rev = TRUE)
+for (a in analyses) {
+  ids <- a$ids
+  positions <- seq_along(ids)
+  cat(sprintf("\n\n## K = %d {#k-%d}\n\n", a$k, a$k))
+  cat(sprintf("**Selected %d of %d unique-seed runs.** Replicates %s. The maximum pairwise ancestry difference across all runs is %.2f percentage points.\n\n",
+              length(a$selected), length(ids), paste(ids[a$selected], collapse = ", "), 100 * max(a$d)))
+  cat("[Back to summary](#summary)\n\n")
+  colors <- rep("#A1AAB6", length(ids))
+  colors[a$selected] <- "#087F75"
+  ord <- order(a$scores, decreasing = TRUE)
+  cat("### Trace plots\n\n")
+  par(mfrow = c(2, 1), mar = c(4, 4.5, 2, 1))
+  matplot(post, apply(a$like, 2, smooth), type = "l", lty = 1, col = colors,
+          xlab = "Iteration (thousands)", ylab = "Log likelihood")
+  legend("bottomright", c("Selected solution", "Other runs"), col = c("#087F75", "#A1AAB6"),
+         lty = 1, bty = "n")
+  alpha_smooth <- apply(a$alpha, 2, function(x) c(smooth(x[1:600]), smooth(x[post])))
+  matplot(1:1600, alpha_smooth, type = "l", lty = 1, col = colors,
+          xlab = "Iteration (thousands)", ylab = "Alpha")
+  abline(v = 600, lty = 2)
+  cat("\n\n### Agreement in individual ancestry\n\n")
+  par(mfrow = c(1, 1), mar = c(4, 4, 3, 1))
+  image(positions, positions, a$d[ord, rev(ord)], axes = FALSE,
+        xlab = "Replicate", ylab = "Replicate", col = palette, zlim = c(0, heat_limit), asp = 1)
+  label_size <- if (length(ids) > 50) 0.48 else 0.7
+  axis(1, positions, ids[ord], las = 2, cex.axis = label_size, gap.axis = -1)
+  axis(2, positions, rev(ids[ord]), las = 1, cex.axis = label_size, gap.axis = -1)
+  box()
+  mtext(sprintf("Mean absolute ancestry difference: light = 0, dark = %.3f", heat_limit))
+  cat("\n\n### Per-replicate diagnostics\n\n")
+  tab <- data.frame(Replicate = ids, Seed = vapply(a$runs, `[[`, 0L, "seed"),
+                   Last_checkpoint = vapply(a$runs, `[[`, 0L, "last_iteration"),
+                   Selected = ifelse(positions %in% a$selected, "Yes", ""),
+                   Mean_LnLike = a$scores, LnLike_window_range = apply(a$like, 2, window_range),
+                   LnLike_ESS = apply(a$like, 2, ess), Mean_alpha = colMeans(a$alpha[post, ], na.rm = TRUE),
+                   Alpha_window_range = apply(a$alpha[post, ], 2, window_range),
+                   Alpha_ESS = apply(a$alpha[post, ], 2, ess))
+  print(knitr::kable(tab[ord, ], digits = 4, row.names = FALSE))
+  cat("\n\n")
+}
+```
+
+```{r export, include=FALSE}
+dest <- file.path(batch_root, "batch_c2jjru_l", "unique_seeds", "Highest_Likelihood_rep")
+dir.create(dest, recursive = TRUE, showWarnings = FALSE)
+manifest <- do.call(rbind, lapply(analyses, function(a) {
+  runs <- a$runs[a$selected]
+  data.frame(K = a$k, Replicate = a$ids[a$selected],
+             Seed = vapply(runs, `[[`, 0L, "seed"),
+             Source = vapply(runs, `[[`, "", "file"))
+}))
+selected_files <- manifest$Source
+manifest$File <- paste0(substr(manifest$Replicate, 1, 1), "_", basename(selected_files))
+targets <- file.path(dest, manifest$File)
+existing <- file.exists(targets)
+if (any(existing)) {
+  stopifnot(identical(unname(tools::md5sum(selected_files[existing])),
+                      unname(tools::md5sum(targets[existing]))))
+}
+stopifnot(all(file.copy(selected_files[!existing], targets[!existing], overwrite = FALSE)))
+write.csv(summary, file.path(dest, "selection_summary.csv"), row.names = FALSE)
+write.csv(manifest, file.path(dest, "selected_files.csv"), row.names = FALSE)
+```

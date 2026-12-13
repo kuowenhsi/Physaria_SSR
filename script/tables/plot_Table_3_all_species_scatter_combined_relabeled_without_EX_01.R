@@ -16,7 +16,7 @@ Sys.setenv(
     "metadata",
     "Physaria_globosa_population_counts_from_individuals_relabeled.csv"
   ),
-  PHYSARIA_TABLE_4_FILE = file.path(repo_root, "data", "Table_4_relabeled.csv"),
+  PHYSARIA_TABLE_4_FILE = file.path(repo_root, "data", "tables", "Table_4_relabeled.csv"),
   PHYSARIA_OUTPUT_SUFFIX = "_relabeled_without_EX_01"
 )
 

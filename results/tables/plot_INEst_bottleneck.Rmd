@@ -1,0 +1,320 @@
+---
+title: "INEst bottleneck tests by population"
+subtitle: "Physaria globosa microsatellite data"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    code_folding: hide
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+library(ggplot2)
+knitr::opts_chunk$set(echo = TRUE, fig.width = 10, fig.height = 6, dpi = 120)
+theme_set(theme_minimal(base_size = 12))
+
+folder <- file.path("..", "..", "data", "microsatellite", "inest_by_population")
+lines <- readLines(file.path(folder, "INEST_bottleneck_20261130.txt"), warn = FALSE)
+starts <- which(trimws(lines) == "Summary:")
+ends <- grep("^\\[The analysis run-time:", lines)
+stopifnot(length(starts) > 0, length(starts) == length(ends), all(starts < ends))
+
+extract_values <- function(block, pattern, count) {
+  matches <- grep(pattern, trimws(block), value = TRUE)
+  stopifnot(length(matches) == count)
+  trimws(sub("^.*:\\s*", "", matches))
+}
+
+parse_run <- function(i) {
+  block <- lines[starts[i]:ends[i]]
+  first_test <- grep("^1\\.", trimws(block))
+  second_test <- grep("^2\\.", trimws(block))
+  stopifnot(length(first_test) == 1L, length(second_test) == 1L)
+  fields <- strsplit(block[3:(first_test - 1L)], "\t", fixed = TRUE)
+  fields <- fields[lengths(fields) > 0L]
+  stopifnot(all(lengths(fields) %in% c(2L, 9L)))
+  loci <- do.call(rbind, lapply(fields, function(x) {
+    values <- if (length(x) == 9L) as.numeric(x[-1]) else c(NA, 1, rep(NA, 6))
+    data.frame(marker = x[1], ns = values[1], ko = values[2], He = values[3],
+               Heq = values[4], SE_Heq = values[5], MR = values[6],
+               MReq = values[7], SE_MReq = values[8])
+  }))
+  parse_test <- function(section, label) {
+    p <- as.numeric(extract_values(section, "^p-value", 3L))
+    data.frame(test = label,
+               combined_Z = as.numeric(extract_values(section, "^Combined Z scores:", 1L)),
+               p_combined_Z = p[1],
+               signed_rank = as.numeric(extract_values(section, "^Sum of the signed ranks", 1L)),
+               wilcoxon_Z = as.numeric(extract_values(section, "^Z score:", 1L)),
+               p_wilcoxon_normal = p[2], p_permutation = p[3])
+  }
+  tests <- rbind(
+    parse_test(block[first_test:(second_test - 1L)], "Heterozygosity excess"),
+    parse_test(block[second_test:length(block)], "M-ratio deficiency")
+  )
+  list(loci = loci, tests = tests,
+       model = extract_values(block, "^\\+Mutation model:", 1L),
+       simulations = as.integer(extract_values(block, "^\\+Number of coalescent simulations:", 1L)))
+}
+
+read_profile <- function(path) {
+  input <- readLines(path, warn = FALSE)
+  header <- scan(text = input[1], quiet = TRUE)
+  n <- header[1]
+  m <- header[2]
+  stopifnot(header[3] == 0)
+  markers <- trimws(input[seq_len(m) + 1L])
+  genotypes <- as.matrix(read.table(text = input[-seq_len(m + 1L)], header = FALSE))
+  stopifnot(nrow(genotypes) == n, ncol(genotypes) == 1 + 2 * m)
+  counts <- lapply(seq_len(m), function(j) {
+    copies <- c(genotypes[, 2 * j], genotypes[, 2 * j + 1L])
+    table(copies[copies > 0])
+  })
+  ns <- vapply(counts, sum, integer(1))
+  list(n = n, loci = data.frame(marker = markers, ns = ns, ko = lengths(counts)))
+}
+
+inputs <- list.files(folder, "_INEST[.]txt$", full.names = TRUE)
+names(inputs) <- sub("_INEST[.]txt$", "", basename(inputs))
+profiles <- lapply(inputs, read_profile)
+runs <- lapply(seq_along(starts), parse_run)
+matches_profile <- function(observed, profile) {
+  expected <- profile$loci[match(observed$marker, profile$loci$marker), ]
+  informative <- observed$ko > 1
+  identical(observed$marker, expected$marker) &&
+    nrow(observed) == nrow(profile$loci) &&
+    all(observed$ko == expected$ko) &&
+    all(observed$ns[informative] == expected$ns[informative])
+}
+candidates <- lapply(runs, function(run) names(profiles)[vapply(
+  profiles, function(profile) isTRUE(matches_profile(run$loci, profile)), logical(1)
+)])
+if (any(lengths(candidates) != 1L)) {
+  stop("Population match missing or ambiguous for output blocks ",
+       paste(which(lengths(candidates) != 1L), collapse = ", "))
+}
+population <- vapply(candidates, identity, character(1))
+primary <- !duplicated(population)
+all_tests <- do.call(rbind, Map(function(run, pop, i) {
+  transform(run$tests, Block = i, Population = pop, model = toupper(run$model),
+            simulations = run$simulations)
+}, runs, population, seq_along(runs)))
+
+loci <- do.call(rbind, Map(function(run, pop) {
+  transform(run$loci, Population = pop, He_delta = He - Heq, MR_delta = MR - MReq)
+}, runs[primary], population[primary]))
+tests <- all_tests[all_tests$Block %in% which(primary), ]
+tests$Population <- factor(tests$Population, levels = sort(unique(population)))
+loci$Population <- factor(loci$Population, levels = levels(tests$Population))
+flagged <- subset(loci, MR > 1)
+missing <- setdiff(names(inputs), population)
+inventory <- data.frame(
+  Block = seq_along(population), Population = population,
+  Used_for_comparison = ifelse(primary, "Yes", "Repeat run"),
+  Individuals = vapply(profiles[population], function(x) x$n, numeric(1)),
+  Informative_loci = vapply(runs, function(x) sum(x$loci$ko > 1), integer(1))
+)
+rownames(inventory) <- NULL
+```
+
+## Results at a glance
+
+INEst produced **`r length(runs)`** complete bottleneck summaries for **`r sum(primary)`** distinct populations. The first run for each population is used for comparisons. At a raw permutation Wilcoxon threshold of 0.05, **`r sum(tests$p_permutation < .05 & tests$test == "Heterozygosity excess")`** populations showed heterozygosity excess and **`r sum(tests$p_permutation < .05 & tests$test == "M-ratio deficiency")`** showed M-ratio deficiency.
+
+**Input populations without a matching output block** · `r if (length(missing)) paste(missing, collapse = ", ") else "None"`.
+
+The source log does not name populations. The report matches each output block to a unique genotype file using marker names, scored gene copies, and distinct allele counts. Block numbers below follow the source log.
+
+```{r inventory}
+knitr::kable(inventory, row.names = FALSE)
+```
+
+## Column guide
+
+### Run inventory
+
+| Column | Meaning |
+|:--|:--|
+| Block | Position of the complete run in the source log, starting at 1. |
+| Population | Population ID matched to the genotype input file. |
+| Used_for_comparison | Whether the run is the first matched run used for population plots and counts, or a repeat shown separately. |
+| Individuals | Number of individuals listed in the genotype input file, including individuals with missing data at some markers. |
+| Informative_loci | Number of markers with more than one sampled allele in that run. |
+
+### Population-level tests and repeat runs
+
+| Column | Meaning |
+|:--|:--|
+| Population | Population ID matched to the genotype input file. |
+| Block | Source-log run number, shown in the repeat-run table. |
+| test | One-sided alternative tested by INEst, either heterozygosity excess or M-ratio deficiency. |
+| model | Mutation model used to simulate equilibrium. SMM is the stepwise mutation model. |
+| simulations | Number of coalescent simulations reported by INEst for the equilibrium reference. |
+| combined_Z | INEst's combined Z statistic across informative markers. Positive values point toward heterozygosity excess in that test, and negative values point toward M-ratio deficiency in that test. |
+| p_combined_Z | One-sided p-value for the combined Z statistic using the normal distribution. |
+| signed_rank | Sum of signed ranks of the marker-level differences. The ranks come from the absolute differences, and each rank carries the sign of its difference. |
+| wilcoxon_Z | Standardized Wilcoxon signed-rank statistic used for the normal approximation. |
+| p_wilcoxon_normal | One-sided Wilcoxon p-value from the normal approximation. |
+| p_permutation | One-sided permutation Wilcoxon p-value printed by INEst. This is the value used in the plot and the counts at 0.05. |
+
+### Marker summaries, worked example, and M-ratio quality check
+
+| Column | Meaning |
+|:--|:--|
+| Population | Population in which the marker statistics were calculated. |
+| marker or Marker | Microsatellite locus ID. |
+| ns | Number of scored gene copies at this marker. A fully scored diploid individual contributes two copies. |
+| ko or Alleles | Number of distinct alleles sampled at this marker. |
+| He | Gene diversity calculated from the sampled allele frequencies. |
+| Heq | Mean simulated gene diversity at mutation–drift equilibrium, conditional on the sampled gene-copy and allele counts. |
+| SE_Heq | Spread of the simulated equilibrium gene diversity, reported by INEst as SE(Heq). |
+| MR | Sample M-ratio, calculated as the distinct allele count divided by the inclusive allele-size span in repeat units. |
+| MReq | Mean simulated M-ratio at mutation–drift equilibrium, conditional on the sampled gene-copy and allele counts. |
+| SE_MReq | Spread of the simulated equilibrium M-ratio, reported by INEst as SE(MReq). |
+| He_delta or He − Heq | Sample gene diversity minus the simulated equilibrium mean. Positive values point toward heterozygosity excess. |
+| MR_delta or MR − MReq | Sample M-ratio minus the simulated equilibrium mean. Negative values point toward M-ratio deficiency. |
+
+For monomorphic markers, INEst reports one allele and omits the other marker statistics. The full marker table shows those entries as missing.
+
+## Population-level tests
+
+The vertical line marks 0.05. Points farther left have smaller p-values. Each panel shows the permutation Wilcoxon p-values reported by INEst.
+
+```{r population-plot, fig.height=6.5}
+ggplot(tests, aes(p_permutation, Population)) +
+  geom_vline(xintercept = .05, linetype = 2, colour = "grey45") +
+  geom_point(size = 2.5, colour = "#155E75") +
+  scale_x_continuous(limits = c(0, 1), breaks = c(0, .05, .25, .50, .75, 1)) +
+  facet_wrap(~test) +
+  labs(x = "Permutation Wilcoxon p-value", y = NULL) +
+  theme_bw(base_size = 12)
+```
+
+```{r test-table}
+test_table <- tests[order(tests$Population, tests$test), c(
+  "Population", "test", "model", "simulations", "combined_Z", "p_combined_Z",
+  "signed_rank", "wilcoxon_Z", "p_wilcoxon_normal", "p_permutation"
+)]
+knitr::kable(test_table, digits = 4, row.names = FALSE)
+```
+
+### Repeat runs
+
+```{r repeat-tests}
+repeated <- all_tests[!all_tests$Block %in% which(primary), ]
+if (nrow(repeated)) {
+  knitr::kable(repeated[, c("Block", names(test_table))], digits = 4,
+               row.names = FALSE)
+}
+```
+
+INEst prints p-values to four decimal places. A printed zero means the value is below the display precision.
+
+## How INEst tested for a bottleneck
+
+Each run used the mutation model and number of coalescent simulations listed in the population-level table. The stepwise mutation model (SMM) treats each mutation as a gain or loss of one repeat unit. At each polymorphic marker, INEst simulated a mutation–drift equilibrium reference conditional on the number of scored gene copies and distinct alleles.
+
+| Test | Sample statistic | Equilibrium reference | Direction tested |
+|:--|:--|:--|:--|
+| Heterozygosity excess | **He**, gene diversity calculated from the sampled allele frequencies | **Heq**, mean simulated gene diversity | **He − Heq > 0** across markers |
+| M-ratio deficiency | **MR**, distinct allele count divided by the inclusive allele-size span in repeat units | **MReq**, mean simulated M-ratio | **MR − MReq < 0** across markers |
+
+The one-sided Wilcoxon signed-rank test orders the nonzero marker differences by absolute size, then uses their signs to assess whether the differences tend in the tested direction. INEst reports a permutation p-value and a normal-approximation p-value for this signed-rank statistic. It also reports a combined Z-test that standardizes marker differences by the simulated spread before combining them. The plots and significance counts use INEst’s permutation Wilcoxon p-values.
+
+### Worked example from EX_01
+
+The table shows two markers and the differences that enter the across-marker comparisons. Positive He differences contribute toward heterozygosity excess. Negative MR differences contribute toward M-ratio deficiency.
+
+```{r worked-example}
+example <- subset(loci, Population == "EX_01" & marker %in% c("pf037", "pg039"),
+                  select = c(marker, ko, He, Heq, He_delta, MR, MReq, MR_delta))
+knitr::kable(example, digits = 4, row.names = FALSE,
+             col.names = c("Marker", "Alleles", "He", "Heq", "He − Heq",
+                           "MR", "MReq", "MR − MReq"))
+```
+
+For example, at **pg039**, the 10 distinct alleles span 32 repeat-unit positions, giving MR = 10/32 = 0.3125. The simulated mean MReq was 0.8374, giving MR − MReq = −0.5249. Across the 16 informative EX_01 markers, INEst reported permutation Wilcoxon p-values of **0.7976** for heterozygosity excess and **0.0014** for M-ratio deficiency.
+
+## Biological interpretation
+
+**Heterozygosity excess** can occur after a sharp reduction in effective population size because rare alleles are often lost faster than gene diversity. The remaining allele frequencies can therefore yield higher gene diversity than expected for the reduced allele count at mutation–drift equilibrium. This signal can fade as the population approaches a new equilibrium. [Cornuet and Luikart (1996)](https://doi.org/10.1093/genetics/144.4.2001)
+
+**M-ratio deficiency** occurs when relatively few distinct alleles occupy the observed repeat-size span. After a reduction in effective population size, allele loss can leave gaps in the span, lowering the M-ratio. The signal can persist after heterozygosity excess has faded, and its interpretation depends on the mutation model and repeat-unit coding. [Garza and Williamson (2001)](https://doi.org/10.1046/j.1365-294X.2001.01190.x) · [Peery et al. (2012)](https://doi.org/10.1111/j.1365-294X.2012.05635.x)
+
+| Heterozygosity excess | M-ratio deficiency | Biological interpretation |
+|:--|:--|:--|
+| Significant | Significant | Both patterns are consistent with a reduction in effective population size under the fitted model. Both tests use the same loci, so their agreement supplies complementary evidence from the same data. |
+| Significant | Nonsignificant | Gene diversity is high relative to the observed allele count, a pattern consistent with a recent reduction. The M-ratio provides limited support for allele loss relative to the size span. |
+| Nonsignificant | Significant | Allele counts are low relative to the size span. This is consistent with a reduction in effective size, including one whose heterozygosity signal has faded. Differences in test power, mutation assumptions, and allele coding can also produce this pattern. |
+| Nonsignificant | Nonsignificant | Neither test detected a bottleneck signal under this model. A weak, older, or otherwise hard-to-detect decline remains possible. |
+
+The two tests cannot date a decline or estimate its severity from these p-values. Here, significance means a one-sided, unadjusted permutation Wilcoxon p-value below 0.05.
+
+```{r joint-interpretation}
+heterozygosity <- subset(tests, test == "Heterozygosity excess",
+                        select = c(Population, p_permutation))
+m_ratio <- subset(tests, test == "M-ratio deficiency",
+                  select = c(Population, p_permutation))
+joint <- merge(heterozygosity, m_ratio, by = "Population", suffixes = c("_He", "_MR"))
+joint$Pattern <- c("Neither", "Heterozygosity excess only", "M-ratio deficiency only",
+                   "Both")[1L + (joint$p_permutation_He < .05) +
+                            2L * (joint$p_permutation_MR < .05)]
+knitr::kable(joint[, c("Population", "p_permutation_He", "p_permutation_MR", "Pattern")],
+             digits = 4, row.names = FALSE,
+             col.names = c("Population", "Heterozygosity excess p-value",
+                           "M-ratio deficiency p-value", "Significant tests"))
+```
+
+In this table, **Population** is the matched genotype-file ID, the two **p-value** columns are the original INEst permutation Wilcoxon p-values, and **Significant tests** classifies the two results at 0.05. Interpret the M-ratio patterns provisionally until the values above 1 listed in the quality check are resolved.
+
+## Marker-level differences
+
+Positive **He − Heq** values indicate excess gene diversity relative to the simulated equilibrium. Negative **MR − MReq** values indicate an M-ratio deficit. Grey cells are monomorphic markers omitted from the multilocus tests. Each panel has its own colour scale.
+
+```{r locus-plot, fig.height=5.5}
+for (metric in c("He_delta", "MR_delta")) {
+  label <- if (metric == "He_delta") "He - Heq" else "MR - MReq"
+  print(
+    ggplot(loci, aes(marker, Population, fill = .data[[metric]])) +
+      geom_tile(colour = "white", linewidth = .25) +
+      scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B35806",
+                           midpoint = 0, na.value = "grey82") +
+      labs(x = NULL, y = NULL, fill = label, title = label) +
+      theme(panel.grid = element_blank(), axis.text.x = element_text(angle = 45, hjust = 1))
+  )
+}
+```
+
+## M-ratio quality check
+
+**`r nrow(flagged)`** population–marker combinations have a reported M-ratio above 1. With alleles on a consistent integer repeat-unit grid, the M-ratio is at most 1. Check the allele sizes and the motif lengths supplied to INEst before interpreting the affected tests. This report retains the original INEst values and does not recalculate tests after excluding loci.
+
+```{r flagged}
+if (nrow(flagged)) {
+  knitr::kable(flagged[order(flagged$Population, flagged$marker),
+                       c("Population", "marker", "ns", "ko", "MR", "MReq")],
+               digits = 4, row.names = FALSE)
+}
+```
+
+## Full marker summary
+
+<details>
+<summary>Show all population–marker rows</summary>
+
+```{r marker-table}
+knitr::kable(loci[order(loci$Population, loci$marker),
+                  c("Population", "marker", "ns", "ko", "He", "Heq", "SE_Heq",
+                    "MR", "MReq", "SE_MReq", "He_delta", "MR_delta")],
+             digits = 4, row.names = FALSE)
+```
+
+</details>
+
+Source file is `INEST_bottleneck_20261130.txt` in the population genotype directory.
+
+
+
+
+

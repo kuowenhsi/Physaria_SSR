@@ -1,0 +1,31 @@
+# This document produced by structureHarvester.py v0.7 July 2022 core vB.1 July 2022
+# http://www.structureharvester.com/
+# https://github.com/dentearl/structureHarvester/
+# http://taylor0.biology.ucla.edu/structureHarvester
+# http://users.soe.ucsc.edu/~dearl/software/structureHarvester
+# Written by Dent Earl, dearl (a) soe ucsc edu.
+# CITATION:
+# Earl, Dent A. and vonHoldt, Bridgett M. (2012)
+# STRUCTURE HARVESTER: a website and program for visualizing
+# STRUCTURE output and implementing the Evanno method.
+# Conservation Genetics Resources 4(2) 359-361. DOI: 10.1007/s12686-011-9548-7
+# Stand-alone version: v0.7 July 2022
+# Core version: vB.1 July 2022
+# File generated at 2026-Dec-07 16:33:59 Central Standard Time
+#
+
+##########
+# K	Reps	Mean LnP(K)	Stdev LnP(K)	Ln'(K)	|Ln''(K)|	Delta K
+1	100	-22586.7260	0.5430	NA	NA	NA
+2	100	-19338.5610	0.4968	3248.165000	2143.179000	4313.642017
+3	100	-18233.5750	292.7714	1104.986000	336.126000	1.148083
+4	100	-17464.7150	446.1858	768.860000	22.645000	0.050752
+5	100	-16718.5000	222.2593	746.215000	145.110000	0.652886
+6	100	-16117.3950	220.1353	601.105000	141.798000	0.644140
+7	100	-15658.0880	201.6252	459.307000	68.962000	0.342031
+8	100	-15267.7430	466.2048	390.345000	20.716000	0.044435
+9	100	-14898.1140	278.3929	369.629000	55.503000	0.199369
+10	100	-14583.9880	696.0091	314.126000	154.470000	0.221937
+11	100	-14115.3920	230.5351	468.596000	170.990000	0.741709
+12	100	-13817.7860	596.5716	297.606000	322.308000	0.540267
+13	100	-13842.4880	2203.3895	-24.702000	NA	NA

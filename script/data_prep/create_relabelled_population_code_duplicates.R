@@ -15,12 +15,12 @@ metadata_dir <- file.path(repo_root, "data", "metadata")
 old_counts_file <- file.path(metadata_dir, "Physaria_globosa_population_counts_from_individuals.csv")
 old_individual_file <- file.path(metadata_dir, "Physaria_globosa_individual_metadata_clean.csv")
 old_crosswalk_file <- file.path(metadata_dir, "Physaria_population_name_crosswalk.csv")
-old_table_4_file <- file.path(repo_root, "data", "Table_4.csv")
+old_table_4_file <- file.path(repo_root, "data", "tables", "Table_4.csv")
 
 new_counts_file <- file.path(metadata_dir, "Physaria_globosa_population_counts_from_individuals_relabeled.csv")
 new_individual_file <- file.path(metadata_dir, "Physaria_globosa_individual_metadata_clean_relabeled.csv")
 new_crosswalk_file <- file.path(metadata_dir, "Physaria_population_name_crosswalk_relabeled.csv")
-new_table_4_file <- file.path(repo_root, "data", "Table_4_relabeled.csv")
+new_table_4_file <- file.path(repo_root, "data", "tables", "Table_4_relabeled.csv")
 
 relabel_wen_code <- function(x) {
   recode(

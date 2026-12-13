@@ -12,8 +12,8 @@ script_dir <- if (length(file_arg) > 0) {
 repo_root <- normalizePath(file.path(script_dir, "..", ".."))
 source(file.path(repo_root, "script", "utils", "utils_wen_labels.R"))
 
-input_file <- file.path(repo_root, "data", "Table_3.csv")
-table_4_file <- Sys.getenv("PHYSARIA_TABLE_4_FILE", unset = file.path(repo_root, "data", "Table_4.csv"))
+input_file <- file.path(repo_root, "data", "tables", "Table_3.csv")
+table_4_file <- Sys.getenv("PHYSARIA_TABLE_4_FILE", unset = file.path(repo_root, "data", "tables", "Table_4.csv"))
 output_dir <- file.path(repo_root, "figure", "Table_3")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 wen_lookup <- read_wen_label_lookup(repo_root)

@@ -1,0 +1,562 @@
+Define the genetic structure of populations by simulated annealing
+-------------------------------
+SAMOVA 2.0 implements an approach to define groups of populations that are 
+geographically homogeneous and maximally differentiated from each other. 
+The method is based on a simulated annealing procedure that aims at maximizing 
+the proportion of total genetic variance due to differences between groups of 
+populations (SAMOVA, Spatial Analysis of MOlecular VAriance).
+SAMOVA 2.0 can also be used to identify groups of populations that are
+maximally differentiated without geographical constraint (the populations 
+in the groups are not necessarily adjacent) 
+-------------------------------
+
+
+---------------------------------
+Reading the geographic input file !
+"IN_01"	0	0.987088
+"KY_02"	0.035755	0.997584
+"KY_01"	0.0362995	1
+"KY_03"	0.0354313	0.997212
+"KY_04"	0.0355295	0.994667
+"KY_05"	0.0375553	0.990982
+"KY_06"	0.0406073	0.987819
+"TNE_02"	0.0234407	0.947544
+"TNE_01"	0.0208089	0.949313
+"TNW_04"	0.011626	0.945001
+"TNW_05"	0.0118328	0.945126
+"TNW_03"	0.010922	0.945881
+"TNW_02"	0.00841932	0.949852
+"TNW_01"	0.00778618	0.952649
+
+
+---------------------------------
+
+Random generator initialized with : 265
+
+
+---------------------------------
+Searching the genetic structure automatically
+Number of groups                    =  6
+Number of independent SA processes  =  100
+Number of steps in SA process       =  10000
+Exp. factor in SA process           =  0.915811
+DataType                            =  2
+Molecular distance                  =  0
+Gamma a value                       =  0.17
+
+
+---------------------------------
+Comparing input files
+Number of samples matches : (14) and (14)
+
+
+---------------------------------
+Groups found below are geographically homogeneous
+
+
+-------- WITH GEO --------
+
+
+SA process: 0
+Group 0: 2 5 6 7 8 9 10 11 12 	Group 1: 0 	Group 2: 1 	Group 3: 3 	Group 4: 4 	Group 5: 13 	initFCT: 0.0183348
+Group 0: 9 10 	Group 1: 12 13 	Group 2: 0 1 2 3 4 5 6 	Group 3: 11 	Group 4: 7 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 1
+Group 0: 0 4 5 6 8 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 7 	Group 5: 9 	initFCT: -0.033346
+Group 0: 9 10 	Group 1: 12 13 	Group 2: 0 1 2 3 4 5 6 	Group 3: 11 	Group 4: 7 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 2
+Group 0: 0 1 2 3 4 5 8 11 13 	Group 1: 6 	Group 2: 7 	Group 3: 9 	Group 4: 10 	Group 5: 12 	initFCT: -0.0105656
+Group 0: 7 	Group 1: 0 1 2 3 4 5 6 	Group 2: 12 13 	Group 3: 11 	Group 4: 8 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 3
+Group 0: 0 1 2 3 5 6 7 8 10 	Group 1: 4 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.00159859
+Group 0: 7 	Group 1: 0 1 2 3 4 5 6 	Group 2: 12 13 	Group 3: 11 	Group 4: 8 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 4
+Group 0: 0 1 3 4 5 6 8 12 13 	Group 1: 2 	Group 2: 7 	Group 3: 9 	Group 4: 10 	Group 5: 11 	initFCT: 0.0225422
+Group 0: 7 	Group 1: 0 1 2 3 4 5 6 	Group 2: 12 13 	Group 3: 11 	Group 4: 8 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 5
+Group 0: 0 1 2 3 4 5 6 7 10 	Group 1: 8 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0952789
+Group 0: 7 	Group 1: 0 1 2 3 4 5 6 	Group 2: 12 13 	Group 3: 11 	Group 4: 8 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 6
+Group 0: 0 1 2 4 5 6 7 8 10 	Group 1: 3 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0198195
+Group 0: 7 	Group 1: 0 1 2 3 4 5 6 	Group 2: 12 13 	Group 3: 11 	Group 4: 8 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 7
+Group 0: 0 3 4 7 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 5 	Group 4: 6 	Group 5: 8 	initFCT: -0.00383318
+Group 0: 11 	Group 1: 12 13 	Group 2: 0 1 2 3 4 5 6 	Group 3: 7 	Group 4: 9 10 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 8
+Group 0: 0 5 6 7 8 9 10 11 12 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 13 	initFCT: -0.0143967
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 9
+Group 0: 1 2 6 7 8 9 10 11 12 	Group 1: 0 	Group 2: 3 	Group 3: 4 	Group 4: 5 	Group 5: 13 	initFCT: 0.0210281
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 10
+Group 0: 0 1 2 3 4 5 8 11 12 	Group 1: 6 	Group 2: 7 	Group 3: 9 	Group 4: 10 	Group 5: 13 	initFCT: 0.0298375
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 11
+Group 0: 2 6 7 8 9 10 11 12 13 	Group 1: 0 	Group 2: 1 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: 0.0101759
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 12
+Group 0: 0 2 5 6 7 8 10 11 13 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 9 	Group 5: 12 	initFCT: -0.0735027
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 13
+Group 0: 0 6 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: -0.0261088
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 14
+Group 0: 0 2 6 7 8 9 10 11 13 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 5 	Group 5: 12 	initFCT: -0.0491685
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 15
+Group 0: 0 5 6 7 8 9 10 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 11 	initFCT: -0.0268004
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 16
+Group 0: 0 2 4 6 7 8 9 10 11 	Group 1: 1 	Group 2: 3 	Group 3: 5 	Group 4: 12 	Group 5: 13 	initFCT: -0.00481122
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 17
+Group 0: 0 2 5 6 7 8 9 10 11 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 12 	Group 5: 13 	initFCT: -0.0215029
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 18
+Group 0: 0 2 6 7 8 10 11 12 13 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 5 	Group 5: 9 	initFCT: -0.0746318
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 19
+Group 0: 1 2 3 4 5 6 7 9 10 	Group 1: 0 	Group 2: 8 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0918352
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 20
+Group 0: 1 2 3 4 5 6 8 10 11 	Group 1: 0 	Group 2: 7 	Group 3: 9 	Group 4: 12 	Group 5: 13 	initFCT: 0.0556214
+Group 0: 8 	Group 1: 11 	Group 2: 7 	Group 3: 0 1 2 3 4 5 6 	Group 4: 12 13 	Group 5: 9 10 	bestFCT: 0.216801
+
+
+SA process: 21
+Group 0: 0 1 2 3 4 5 6 7 8 	Group 1: 9 	Group 2: 10 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0526539
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 22
+Group 0: 0 1 2 4 5 8 10 12 13 	Group 1: 3 	Group 2: 6 	Group 3: 7 	Group 4: 9 	Group 5: 11 	initFCT: 6.29618e-05
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 23
+Group 0: 0 6 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: -0.0261088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 24
+Group 0: 0 1 2 3 4 5 8 12 13 	Group 1: 6 	Group 2: 7 	Group 3: 9 	Group 4: 10 	Group 5: 11 	initFCT: 0.0280632
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 25
+Group 0: 0 1 2 3 4 5 6 7 8 	Group 1: 9 	Group 2: 10 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0526539
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 26
+Group 0: 0 1 2 3 4 5 11 12 13 	Group 1: 6 	Group 2: 7 	Group 3: 8 	Group 4: 9 	Group 5: 10 	initFCT: 0.0339077
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 27
+Group 0: 0 1 2 5 6 7 8 9 10 	Group 1: 3 	Group 2: 4 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: -0.0101916
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 28
+Group 0: 0 6 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: -0.0261088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 29
+Group 0: 0 1 2 3 4 5 6 7 8 	Group 1: 9 	Group 2: 10 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0526539
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 30
+Group 0: 0 6 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: -0.0261088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 31
+Group 0: 0 1 2 3 4 5 8 10 11 	Group 1: 6 	Group 2: 7 	Group 3: 9 	Group 4: 12 	Group 5: 13 	initFCT: 0.0310712
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 32
+Group 0: 0 1 2 3 4 5 6 8 11 	Group 1: 7 	Group 2: 9 	Group 3: 10 	Group 4: 12 	Group 5: 13 	initFCT: 0.0531951
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 33
+Group 0: 0 3 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 4 	Group 4: 5 	Group 5: 6 	initFCT: -0.0348088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 34
+Group 0: 0 2 3 4 5 6 8 9 11 	Group 1: 1 	Group 2: 7 	Group 3: 10 	Group 4: 12 	Group 5: 13 	initFCT: 0.0254582
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 35
+Group 0: 0 1 2 3 4 5 6 8 13 	Group 1: 7 	Group 2: 9 	Group 3: 10 	Group 4: 11 	Group 5: 12 	initFCT: 0.0477915
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 36
+Group 0: 0 6 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: -0.0261088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 37
+Group 0: 0 1 2 3 5 7 8 9 13 	Group 1: 4 	Group 2: 6 	Group 3: 10 	Group 4: 11 	Group 5: 12 	initFCT: -0.0570316
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 38
+Group 0: 0 1 2 3 4 5 6 8 10 	Group 1: 7 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0809147
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 39
+Group 0: 0 2 3 4 8 9 10 11 13 	Group 1: 1 	Group 2: 5 	Group 3: 6 	Group 4: 7 	Group 5: 12 	initFCT: -0.0224411
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 40
+Group 0: 0 1 2 3 4 5 6 7 8 	Group 1: 9 	Group 2: 10 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0526539
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 41
+Group 0: 0 2 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 5 	Group 5: 6 	initFCT: -0.042254
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 42
+Group 0: 0 1 2 3 4 5 8 9 10 	Group 1: 6 	Group 2: 7 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0592453
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 43
+Group 0: 0 1 3 4 8 9 10 11 13 	Group 1: 2 	Group 2: 5 	Group 3: 6 	Group 4: 7 	Group 5: 12 	initFCT: -0.0208961
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 44
+Group 0: 5 6 7 8 9 10 11 12 13 	Group 1: 0 	Group 2: 1 	Group 3: 2 	Group 4: 3 	Group 5: 4 	initFCT: 0.0166269
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 45
+Group 0: 0 2 5 6 7 8 9 10 11 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 12 	Group 5: 13 	initFCT: -0.0215029
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 46
+Group 0: 1 5 6 7 8 9 10 11 12 	Group 1: 0 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 13 	initFCT: 0.0265214
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 47
+Group 0: 2 6 7 8 9 10 11 12 13 	Group 1: 0 	Group 2: 1 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: 0.0101759
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 48
+Group 0: 0 2 5 6 8 9 11 12 13 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 7 	Group 5: 10 	initFCT: -0.0633226
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 49
+Group 0: 0 1 2 3 4 5 6 8 13 	Group 1: 7 	Group 2: 9 	Group 3: 10 	Group 4: 11 	Group 5: 12 	initFCT: 0.0477915
+Group 0: 0 1 2 3 4 5 6 	Group 1: 7 	Group 2: 12 13 	Group 3: 9 10 	Group 4: 11 	Group 5: 8 	bestFCT: 0.216801
+
+
+SA process: 50
+Group 0: 0 1 2 3 4 5 6 8 13 	Group 1: 7 	Group 2: 9 	Group 3: 10 	Group 4: 11 	Group 5: 12 	initFCT: 0.0477915
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 51
+Group 0: 0 1 2 4 6 7 8 10 13 	Group 1: 3 	Group 2: 5 	Group 3: 9 	Group 4: 11 	Group 5: 12 	initFCT: -0.0424559
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 52
+Group 0: 0 1 2 4 5 8 11 12 13 	Group 1: 3 	Group 2: 6 	Group 3: 7 	Group 4: 9 	Group 5: 10 	initFCT: -0.0347636
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 53
+Group 0: 0 3 6 7 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 4 	Group 4: 5 	Group 5: 8 	initFCT: -0.0180225
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 54
+Group 0: 0 1 3 4 7 8 9 10 11 	Group 1: 2 	Group 2: 5 	Group 3: 6 	Group 4: 12 	Group 5: 13 	initFCT: -0.00426769
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 55
+Group 0: 1 3 4 5 6 7 9 10 11 	Group 1: 0 	Group 2: 2 	Group 3: 8 	Group 4: 12 	Group 5: 13 	initFCT: 0.072286
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 56
+Group 0: 0 1 2 3 4 5 6 8 11 	Group 1: 7 	Group 2: 9 	Group 3: 10 	Group 4: 12 	Group 5: 13 	initFCT: 0.0531951
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 57
+Group 0: 0 5 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 6 	initFCT: -0.0303816
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 58
+Group 0: 0 1 3 4 8 10 11 12 13 	Group 1: 2 	Group 2: 5 	Group 3: 6 	Group 4: 7 	Group 5: 9 	initFCT: -0.0423123
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 59
+Group 0: 0 4 5 6 8 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 7 	Group 5: 9 	initFCT: -0.033346
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 60
+Group 0: 0 1 2 3 5 6 7 8 13 	Group 1: 4 	Group 2: 9 	Group 3: 10 	Group 4: 11 	Group 5: 12 	initFCT: -0.0355248
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 61
+Group 0: 0 2 5 6 7 8 9 10 11 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 12 	Group 5: 13 	initFCT: -0.0215029
+Group 0: 0 1 2 3 4 5 6 	Group 1: 12 13 	Group 2: 9 10 	Group 3: 11 	Group 4: 8 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 62
+Group 0: 0 1 2 4 5 6 8 12 13 	Group 1: 3 	Group 2: 7 	Group 3: 9 	Group 4: 10 	Group 5: 11 	initFCT: 0.0180646
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 63
+Group 0: 0 1 2 3 4 5 6 8 13 	Group 1: 7 	Group 2: 9 	Group 3: 10 	Group 4: 11 	Group 5: 12 	initFCT: 0.0477915
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 64
+Group 0: 0 3 4 5 8 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 6 	Group 4: 7 	Group 5: 9 	initFCT: -0.0288019
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 65
+Group 0: 0 1 2 3 4 5 8 12 13 	Group 1: 6 	Group 2: 7 	Group 3: 9 	Group 4: 10 	Group 5: 11 	initFCT: 0.0280632
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 66
+Group 0: 0 1 2 3 5 6 7 8 10 	Group 1: 4 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.00159859
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 67
+Group 0: 0 1 2 3 4 5 11 12 13 	Group 1: 6 	Group 2: 7 	Group 3: 8 	Group 4: 9 	Group 5: 10 	initFCT: 0.0339077
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 68
+Group 0: 0 2 6 7 8 9 10 12 13 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 5 	Group 5: 11 	initFCT: -0.0389456
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 69
+Group 0: 0 1 2 3 5 6 7 8 9 	Group 1: 4 	Group 2: 10 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: -0.0112577
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 70
+Group 0: 0 2 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 5 	Group 5: 6 	initFCT: -0.042254
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 71
+Group 0: 0 3 4 6 7 8 9 10 11 	Group 1: 1 	Group 2: 2 	Group 3: 5 	Group 4: 12 	Group 5: 13 	initFCT: 0.0013847
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 72
+Group 0: 0 4 5 6 8 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 7 	Group 5: 9 	initFCT: -0.033346
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 73
+Group 0: 0 1 2 3 4 5 6 8 10 	Group 1: 7 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0809147
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 74
+Group 0: 0 4 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 5 	Group 5: 6 	initFCT: -0.0213088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 75
+Group 0: 0 3 4 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 5 	Group 4: 6 	Group 5: 7 	initFCT: -0.0174986
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 76
+Group 0: 0 2 3 4 5 8 11 12 13 	Group 1: 1 	Group 2: 6 	Group 3: 7 	Group 4: 9 	Group 5: 10 	initFCT: -0.0226269
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 77
+Group 0: 0 2 3 4 6 8 11 12 13 	Group 1: 1 	Group 2: 5 	Group 3: 7 	Group 4: 9 	Group 5: 10 	initFCT: -0.0318463
+Group 0: 0 1 2 3 4 5 6 	Group 1: 11 	Group 2: 8 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 78
+Group 0: 0 1 3 4 5 8 11 12 13 	Group 1: 2 	Group 2: 6 	Group 3: 7 	Group 4: 9 	Group 5: 10 	initFCT: -0.0297726
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 79
+Group 0: 0 1 2 3 4 5 6 7 8 	Group 1: 9 	Group 2: 10 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0526539
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 80
+Group 0: 0 1 2 3 4 5 6 8 10 	Group 1: 7 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0809147
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 81
+Group 0: 1 2 4 6 8 9 10 11 12 	Group 1: 0 	Group 2: 3 	Group 3: 5 	Group 4: 7 	Group 5: 13 	initFCT: 0.0404858
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 82
+Group 0: 0 6 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: -0.0261088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 83
+Group 0: 0 1 2 3 4 5 6 8 13 	Group 1: 7 	Group 2: 9 	Group 3: 10 	Group 4: 11 	Group 5: 12 	initFCT: 0.0477915
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 84
+Group 0: 0 1 4 5 8 9 11 12 13 	Group 1: 2 	Group 2: 3 	Group 3: 6 	Group 4: 7 	Group 5: 10 	initFCT: -0.0424625
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 85
+Group 0: 0 1 2 3 4 5 7 8 10 	Group 1: 6 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0291953
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 86
+Group 0: 0 1 2 3 4 5 7 8 13 	Group 1: 6 	Group 2: 9 	Group 3: 10 	Group 4: 11 	Group 5: 12 	initFCT: -0.00998406
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 87
+Group 0: 1 2 3 4 5 6 7 8 10 	Group 1: 0 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0508558
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 88
+Group 0: 0 4 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 5 	Group 5: 6 	initFCT: -0.0213088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 89
+Group 0: 1 2 3 4 5 6 7 9 10 	Group 1: 0 	Group 2: 8 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0918352
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 90
+Group 0: 0 1 2 3 4 5 8 9 11 	Group 1: 6 	Group 2: 7 	Group 3: 10 	Group 4: 12 	Group 5: 13 	initFCT: 0.0191308
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 91
+Group 0: 0 6 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: -0.0261088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 92
+Group 0: 0 2 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 3 	Group 3: 4 	Group 4: 5 	Group 5: 6 	initFCT: -0.042254
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 93
+Group 0: 2 3 4 6 7 8 9 10 11 	Group 1: 0 	Group 2: 1 	Group 3: 5 	Group 4: 12 	Group 5: 13 	initFCT: 0.0386977
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 94
+Group 0: 0 6 7 8 9 10 11 12 13 	Group 1: 1 	Group 2: 2 	Group 3: 3 	Group 4: 4 	Group 5: 5 	initFCT: -0.0261088
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 95
+Group 0: 5 6 7 8 9 10 11 12 13 	Group 1: 0 	Group 2: 1 	Group 3: 2 	Group 4: 3 	Group 5: 4 	initFCT: 0.0166269
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 96
+Group 0: 0 1 3 5 7 8 9 10 11 	Group 1: 2 	Group 2: 4 	Group 3: 6 	Group 4: 12 	Group 5: 13 	initFCT: -0.019369
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 97
+Group 0: 0 1 2 3 4 5 6 7 8 	Group 1: 9 	Group 2: 10 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0526539
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 98
+Group 0: 0 1 2 3 4 5 6 8 10 	Group 1: 7 	Group 2: 9 	Group 3: 11 	Group 4: 12 	Group 5: 13 	initFCT: 0.0809147
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+SA process: 99
+Group 0: 0 1 2 3 4 5 6 8 12 	Group 1: 7 	Group 2: 9 	Group 3: 10 	Group 4: 11 	Group 5: 13 	initFCT: 0.0911267
+Group 0: 0 1 2 3 4 5 6 	Group 1: 8 	Group 2: 11 	Group 3: 12 13 	Group 4: 9 10 	Group 5: 7 	bestFCT: 0.216801
+
+
+---------------------------------
+Final configuration of groups
+Group 0	7	0 1 2 3 4 5 6 	Group 1	1	8 	Group 2	1	11 	Group 3	2	12 13 	Group 4	2	9 10 	Group 5	1	7 	0.216801

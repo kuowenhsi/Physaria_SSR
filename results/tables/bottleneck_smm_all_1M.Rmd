@@ -1,0 +1,188 @@
+---
+title: "SMM bottleneck results"
+subtitle: "Population tests and locus summaries · 1,000,000 accepted simulations per informative locus"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    self_contained: true
+    code_folding: hide
+params:
+  results_dir: "../../results/bottleneck_smm_all_1M"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source_dir <- normalizePath(params$results_dir, mustWork = TRUE)
+tests <- read.csv(file.path(source_dir, "tests.csv"), check.names = FALSE)
+loci <- read.csv(file.path(source_dir, "loci.csv"), check.names = FALSE)
+test_guide <- c(
+  population = "Population identifier from the genotype input filename.",
+  test = "He: one-sided heterozygosity excess; MR: one-sided M-ratio deficiency.",
+  loci = "Number of informative loci included in this population test (more than one allele and more than two scored gene copies).",
+  combined_Z = "Sum of (observed minus equilibrium mean) / simulated standard deviation across loci, divided by the square root of the number of loci. Positive favors He excess; negative favors MR deficiency.",
+  combined_p = "One-sided standard-normal p-value for combined_Z: upper tail for He and lower tail for MR.",
+  Sr = "Sum of signed ranks of observed minus equilibrium differences; absolute differences are ranked with average ranks for ties, and zero differences are omitted.",
+  variance = "Null variance of Sr, calculated as the sum of squared ranks of nonzero differences.",
+  rank_Z = "Standardized signed-rank statistic: Sr divided by the square root of variance; no continuity correction.",
+  rank_normal_p = "One-sided standard-normal approximation to the signed-rank p-value: upper tail for He and lower tail for MR.",
+  rank_exact_p = "Exact one-sided signed-rank p-value over all equally likely sign assignments, including equality: P(S >= observed Sr) for He or P(S <= observed Sr) for MR. Exact refers to sign enumeration conditional on the simulated equilibrium means.",
+  archive_tail_p = "Compatibility value for archived outputs: equals rank_exact_p for He; uses the strict lower tail P(S < observed Sr) for MR, excluding the probability of equality. Not the primary p-value used here.",
+  seed = "Random seed recorded by the Python simulation runner; reproducing a run also requires the same inputs, population order, code and numerical environment.",
+  accepted = "Accepted coalescent simulations per informative locus, conditional on scored gene-copy count and observed allele count; not the total number of attempted simulations."
+)
+locus_guide <- c(
+  population = test_guide[["population"]],
+  marker = "Microsatellite locus identifier.",
+  ns = "Number of scored gene copies after excluding any individual with a missing allele at this locus; each retained diploid contributes two.",
+  ko = "Number of distinct alleles observed among retained gene copies.",
+  He = "Observed gene diversity calculated by the Python script, excluding comparisons between the two gene copies within the same individual: (n^2 - sum allele-count squares - 2h) / [n(n-2)], where n = ns and h is the number of heterozygous individuals.",
+  MR = "Observed M-ratio: ko / [1 + (maximum allele size - minimum allele size) / motif length]. Motif length is read from microsatellite_motif.csv.",
+  Heq = "Mean simulated equilibrium gene diversity conditional on ns and ko. Simulated diversity uses (n^2 - sum allele-count squares) / [n(n-1)].",
+  sd_H = "Sample standard deviation of simulated equilibrium gene diversity (ddof = 1); this is not a standard error of the mean.",
+  H95 = "95th percentile of simulated equilibrium gene diversity; He above this value exceeds the locus-level upper reference threshold.",
+  MReq = "Mean simulated equilibrium M-ratio conditional on ns and ko under strict SMM.",
+  sd_M = "Sample standard deviation of simulated equilibrium M-ratios (ddof = 1); this is not a standard error of the mean.",
+  M05 = "5th percentile of simulated equilibrium M-ratios; MR below this value falls below the locus-level lower reference threshold."
+)
+stopifnot(identical(names(tests), names(test_guide)), identical(names(loci), names(locus_guide)))
+format_value <- function(x) {
+  if (!is.numeric(x)) return(ifelse(is.na(x), "—", as.character(x)))
+  vapply(x, function(y) {
+    if (is.na(y)) "—" else if (y == 0) "0" else if (abs(y) < .001) formatC(y, format = "e", digits = 3) else if (y == trunc(y)) formatC(y, format = "f", digits = 0, big.mark = ",") else formatC(y, format = "f", digits = 4)
+  }, character(1))
+}
+show_table <- function(d, guide, caption) {
+  headers <- sprintf('<span tabindex="0" title="%s">%s ⓘ</span>',
+                     htmltools::htmlEscape(unname(guide), attribute = TRUE), names(guide))
+  formatted <- as.data.frame(lapply(d, format_value), check.names = FALSE)
+  DT::datatable(formatted, rownames = FALSE, colnames = headers, escape = FALSE,
+                caption = caption, filter = "top",
+                options = list(pageLength = 25, lengthMenu = c(10, 25, 50, 100),
+                               scrollX = TRUE, autoWidth = TRUE, ordering = FALSE))
+}
+show_guide <- function(g) knitr::kable(data.frame(Column = paste0("`", names(g), "`"), Explanation = unname(g)), row.names = FALSE)
+flagged <- subset(loci, !is.na(MR) & MR > 1)
+he <- subset(tests, test == "He")
+mr <- subset(tests, test == "MR")
+```
+
+<style>
+.main-container { max-width: 1450px; }
+body { color: #22313f; }
+h1, h2, h3 { color: #155e75; }
+th span[title] { cursor: help; border-bottom: 1px dotted #69818b; }
+table.dataTable tbody td { white-space: nowrap; }
+caption { color: #155e75; font-weight: 600; caption-side: top; }
+</style>
+
+## Overview
+
+These files contain **`r length(unique(tests$population))` populations**, **`r nrow(tests)` population tests**, and **`r nrow(loci)` population–locus rows**. Simulation counts recorded in the test file are **`r paste(format(unique(tests$accepted), big.mark = ",", scientific = FALSE), collapse = ", ")`** accepted draws per informative locus.
+
+At an unadjusted one-sided exact signed-rank threshold of *p* < 0.05, **`r sum(he$rank_exact_p < .05)` of `r nrow(he)` populations** show heterozygosity excess and **`r sum(mr$rank_exact_p < .05)` of `r nrow(mr)` populations** show M-ratio deficiency. These counts use `rank_exact_p`; p-values have not been adjusted for multiple testing.
+
+Hover over or focus any table header marked **ⓘ** for its definition. Complete column guides appear below each table. Tables support search, column filtering and horizontal scrolling. Values are displayed to four decimals, with scientific notation for small nonzero values; the CSV files retain full precision. A dash indicates a missing value.
+
+## Publication summary
+
+```{r publication-table, results='asis'}
+stopifnot(!anyDuplicated(he$population), !anyDuplicated(mr$population),
+          setequal(he$population, mr$population))
+publication <- merge(he[, c("population", "loci", "rank_exact_p")],
+                     mr[, c("population", "loci", "rank_exact_p")],
+                     by = "population", suffixes = c("_He", "_MR"), sort = TRUE)
+stopifnot(all(publication$loci_He == publication$loci_MR),
+          nrow(publication) == length(unique(tests$population)))
+publication <- publication[, c("population", "loci_He", "rank_exact_p_He", "rank_exact_p_MR")]
+names(publication) <- c("Population", "Loci", "He_excess_p", "M_deficiency_p")
+pub_display <- publication
+publication_p <- function(x) {
+  text <- ifelse(x < .001, "<0.001", sprintf("%.4f", x))
+  ifelse(x < .1, paste0("**", text, "**"), text)
+}
+pub_display$He_excess_p <- publication_p(publication$He_excess_p)
+pub_display$M_deficiency_p <- publication_p(publication$M_deficiency_p)
+both_below <- which(publication$He_excess_p < .1 & publication$M_deficiency_p < .1)
+if (length(both_below)) {
+  selectors <- sprintf("#publication-summary > table:first-of-type tbody tr:nth-child(%d) > td", both_below)
+  cat("<style>", paste(selectors, collapse = ", "), "{ background-color: #ff9999; color: #222; }</style>\n\n")
+}
+knitr::kable(pub_display, row.names = FALSE, align = c("l", "r", "r", "r"),
+             col.names = c("Population", "Informative loci", "Heterozygosity excess, p", "M-ratio deficiency, p"),
+             caption = "Table. Population-level tests for bottleneck-associated patterns under the strict stepwise mutation model.")
+```
+
+**Table note.** Each row represents one population. Informative loci are polymorphic loci with more than two scored gene copies; the same loci were used in both tests. Values are one-sided exact Wilcoxon signed-rank sign-permutation p-values (`rank_exact_p`), with equality included in the relevant tail. **Bold** indicates p < 0.10. Red shading marks populations with both p-values below 0.10. Values below 0.001 are reported as <0.001. Equilibrium reference means were estimated from 1,000,000 accepted coalescent simulations per informative locus. M-ratio results are provisional pending review of the 29 population–locus values above 1 identified below.
+
+### Suggested methods text
+
+Population-level bottleneck-associated patterns were evaluated using a custom Python script (`bottleneck_smm.py`) with NumPy under a strict stepwise mutation model (SMM). For each population and locus, individuals with either allele missing were excluded from that locus. Analyses included loci with more than one observed allele and more than two scored gene copies. Observed gene diversity was calculated from allele counts after excluding within-individual gene-copy comparisons, as H = [n² − Σcᵢ² − 2h]/[n(n − 2)], where n is the number of scored gene copies, cᵢ is the count of allele i, and h is the number of heterozygous individuals. The observed M-ratio was calculated as k/[1 + (aₘₐₓ − aₘᵢₙ)/m], where k is the number of distinct alleles, aₘₐₓ and aₘᵢₙ are the maximum and minimum allele sizes, and m is the locus-specific motif length supplied in `microsatellite_motif.csv`.
+
+Equilibrium reference distributions were generated using ranked Kingman coalescent genealogies with symmetric single-repeat mutation steps. For each simulated genealogy, log₁₀(θ) was sampled uniformly between −5 and 3. Simulations used the observed number of gene copies and were retained only when the simulated number of alleles matched the observed allele count. Each informative locus received 1,000,000 accepted simulations. Simulated gene diversity was calculated as [n² − Σcᵢ²]/[n(n − 1)], and simulated M-ratios were calculated from the number of alleles and their inclusive repeat-unit span. The means of the retained distributions provided the locus-specific equilibrium expectations for gene diversity and M-ratio. The pseudorandom seed recorded in the output was `r paste(unique(tests$seed), collapse = ", ")`.
+
+For each population, observed-minus-equilibrium differences across loci were evaluated using one-sided Wilcoxon signed-rank tests for heterozygosity excess (positive differences) and M-ratio deficiency (negative differences). Absolute nonzero differences were ranked, with average ranks assigned to ties, and the signed ranks were summed. Exact p-values were calculated from all possible sign assignments to these ranks, including outcomes equal to the observed statistic in the upper tail for heterozygosity excess and the lower tail for M-ratio deficiency. Statistical significance was assessed at an unadjusted threshold of p < 0.05. The exact sign-permutation calculation was conditional on the Monte Carlo estimates of equilibrium means; no multiple-testing correction was applied.
+
+### Suggested results text
+
+Across `r nrow(publication)` populations, `r min(publication$Loci)`–`r max(publication$Loci)` informative loci were included per population. One-sided exact signed-rank tests detected heterozygosity excess in `r sum(publication$He_excess_p < .05)` populations (`r paste(publication$Population[publication$He_excess_p < .05], collapse = ", ")`) and M-ratio deficiency in `r sum(publication$M_deficiency_p < .05)` populations at the unadjusted 0.05 threshold. However, `r nrow(flagged)` observed population–locus M-ratios exceeded 1, indicating a need to review allele-size coding and motif lengths before interpreting the M-ratio results as biological evidence.
+
+The methods text describes the implemented analysis. Before publication, resolve the M-ratio coding issue and assess the use of different observed and simulated gene-diversity estimators described above. The table and prose retain the supplied results without recalculating the analyses.
+
+## Population tests
+
+Heterozygosity excess tests whether gene diversity is higher than the simulated equilibrium expectation given the allele count. M-ratio deficiency tests whether allele count is low relative to the allele-size span compared with the simulated equilibrium reference. These patterns can be consistent with a reduction in effective population size under the model. A nonsignificant result does not rule out a decline; these p-values do not estimate its timing or severity.
+
+```{r population-table}
+show_table(tests, test_guide, "Population-level SMM bottleneck tests")
+```
+
+### Population column guide
+
+```{r population-guide, results='asis'}
+show_guide(test_guide)
+```
+
+## Locus summaries
+
+The reference distributions are conditional on each locus's sampled gene-copy count (`ns`) and distinct allele count (`ko`). Loci without computed observed statistics retain their CSV missing values; the Python runner computes statistics only when `ko > 1` and `ns > 2`. Percentile thresholds are locus-level descriptive references and are not replacements for the population tests.
+
+```{r locus-table}
+show_table(loci, locus_guide, "Observed and simulated equilibrium statistics by population and locus")
+```
+
+### Locus column guide
+
+```{r locus-guide, results='asis'}
+show_guide(locus_guide)
+```
+
+## Interpretation and data checks
+
+**`r nrow(flagged)` population–locus rows have MR > 1.** With allele sizes on a consistent integer repeat-unit grid, M-ratio cannot exceed 1. Review allele coding and motif lengths for these rows before drawing conclusions from the M-ratio tests. The tables retain all original results, and no tests have been recalculated.
+
+```{r flagged-table}
+if (nrow(flagged)) {
+  knitr::kable(flagged[, c("population", "marker", "ns", "ko", "MR", "MReq")],
+               digits = 4, row.names = FALSE, caption = "Rows with observed M-ratio above 1")
+} else {
+  cat("No observed M-ratios above 1 were found.")
+}
+```
+
+The primary signed-rank p-value in this report is **`rank_exact_p`**, which includes equality in both tails. The **`archive_tail_p`** field uses a strict lower tail for MR and can therefore be smaller. The combined Z and normal signed-rank columns provide alternative summaries and approximations; the overview consistently uses the exact inclusive-tail result.
+
+## Provenance and reproducibility
+
+The results in `tests.csv` and `loci.csv` were generated using **`script/data_prep/bottleneck_smm.py`**, the independent Python strict-SMM implementation, as confirmed by the analyst. This report describes the calculations and fields produced by that script. These are independent Python results rather than native INEst GUI output.
+
+In the current Python implementation, the simulation uses a Kingman coalescent and symmetric single-repeat mutation steps, sampling log10(theta) uniformly from −5 to 3 and retaining draws with the observed allele count. Observed `He` excludes within-individual comparisons, while simulated diversity uses the usual gene-copy estimator; this distinction is preserved in the column guide. Monte Carlo reference estimates can vary between runs even though the conditional signed-rank enumeration is exact.
+
+Source directory: `r source_dir`.
+
+```{r provenance}
+source_files <- file.path(source_dir, c("tests.csv", "loci.csv"))
+knitr::kable(data.frame(File = basename(source_files), MD5 = unname(tools::md5sum(source_files))), row.names = FALSE)
+```
+
+Re-knit from this R Markdown file's directory with `rmarkdown::render("bottleneck_smm_all_1M.Rmd")`. Required R packages are `rmarkdown`, `knitr`, `DT`, and `htmltools`. To report another output folder with the same schema, change the `results_dir` parameter.

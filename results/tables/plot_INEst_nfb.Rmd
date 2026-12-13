@@ -1,0 +1,311 @@
+---
+title: "INEst nfb results for Physaria globosa"
+output:
+  html_document:
+    toc: true
+    code_folding: hide
+    self_contained: true
+params:
+  run_prefix: "Physaria_globosa_INEST_named_INEst_25-Nov-2026_13-07-56"
+  burn_in: 500000
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.width = 9, fig.height = 4.6, dpi = 120,
+                     fig.align = "center")
+data_dir <- file.path("..", "..", "data")
+read_trace <- function(extension) {
+  path <- file.path(data_dir, paste0(params$run_prefix, "_nfb.", extension))
+  read.delim(path, check.names = FALSE)
+}
+retain <- function(trace) {
+  draws <- trace[trace[[1]] > params$burn_in, , drop = FALSE]
+  stopifnot(nrow(draws) > 1)
+  draws
+}
+summarize_draws <- function(draws) {
+  t(vapply(draws, function(x) {
+    c(Mean = mean(x), Lower = unname(quantile(x, 0.025)),
+      Upper = unname(quantile(x, 0.975)))
+  }, numeric(3)))
+}
+hyp <- read_trace("hyp")
+post <- retain(hyp)
+inbreeding <- summarize_draws(post[c("MeanF", "Avg(Fi)")])
+blue <- "#176B82"
+```
+
+This report summarizes the pooled *Physaria globosa* run with the full
+`nfb` model, which includes null alleles, individual inbreeding, and genotyping
+failure. Posterior summaries use the `r format(nrow(post), big.mark = ",")`
+saved draws after iteration `r format(params$burn_in, big.mark = ",")`.
+Intervals use the 2.5th and 97.5th percentiles of the retained draws.
+
+## Model comparison
+
+```{r dic}
+files <- Sys.glob(file.path(data_dir, paste0(params$run_prefix, "_*.dic")))
+stopifnot(length(files) > 0)
+read_dic <- function(path) {
+  lines <- readLines(path, warn = FALSE)
+  data.frame(Model = trimws(sub("^Model:", "", grep("^Model:", lines, value = TRUE))),
+             DIC = as.numeric(sub("^DIC:", "", grep("^DIC:", lines, value = TRUE))))
+}
+dic <- do.call(rbind, lapply(files, read_dic))
+dic <- dic[order(dic$DIC), ]
+dic[["Delta DIC"]] <- dic$DIC - min(dic$DIC)
+knitr::kable(dic, digits = 3, row.names = FALSE)
+```
+
+Lower DIC favors a model among those compared on the same data. Compare
+`nfb` with `nb` to assess support for adding inbreeding while retaining null
+alleles and genotyping failure. Compare `nfb` with `nf` to assess support
+for adding genotyping failure.
+
+## Mean inbreeding
+
+```{r mean-table}
+knitr::kable(inbreeding, digits = 3,
+             col.names = c("Posterior mean", "95% lower", "95% upper"))
+```
+
+`MeanF` is the model-estimated mean. `Avg(Fi)` averages the individual
+coefficients at each MCMC draw. Both describe the pooled analysis.
+If the sample combines populations, population structure can contribute
+to the pooled heterozygote deficit.
+
+```{r mean-density, fig.alt="Posterior density of model-estimated mean inbreeding"}
+plot(density(post$MeanF), col = blue, lwd = 2,
+     main = "Posterior distribution of MeanF", xlab = "Mean inbreeding coefficient")
+abline(v = inbreeding["MeanF", c("Lower", "Upper")], lty = 2, col = blue)
+abline(v = inbreeding["MeanF", "Mean"], col = blue, lwd = 2)
+```
+
+## Individual inbreeding
+
+Intervals are displayed for each individual, ordered by posterior mean.
+The dashed line marks the posterior mean of the model's `MeanF`.
+
+```{r individual, fig.alt="Ranked individual inbreeding posterior means and 95 percent intervals"}
+fi <- retain(read_trace("fi"))
+individual <- summarize_draws(fi[-1])
+individual <- individual[order(individual[, "Mean"]), , drop = FALSE]
+rank <- seq_len(nrow(individual))
+plot(rank, individual[, "Mean"], type = "n", ylim = c(0, 1),
+     xlab = "Individual rank by posterior mean", ylab = "Inbreeding coefficient")
+segments(rank, individual[, "Lower"], rank, individual[, "Upper"],
+         col = adjustcolor(blue, alpha.f = 0.22))
+abline(h = inbreeding["MeanF", "Mean"], lty = 2, col = "gray35")
+points(rank, individual[, "Mean"], pch = 16, cex = 0.5, col = blue)
+```
+
+## Null alleles and genotyping failure by locus
+
+The null allele frequency at locus `j` is stored in `p[j,0]` in the
+`.pjk` output. The `.bj` output contains the locus-specific genotyping
+failure parameter `b[j]`.
+
+```{r loci, fig.height=7, fig.alt="Locus-specific posterior means and intervals for null allele frequency and genotyping failure"}
+genotypes <- file.path(data_dir, "microsatellite", "Physaria_globosa_INEST_named.txt")
+number_of_loci <- as.integer(strsplit(readLines(genotypes, n = 1), "\\s+")[[1]][2])
+loci <- readLines(genotypes, n = number_of_loci + 1L)[-1]
+pjk <- retain(read_trace("pjk"))
+bj <- retain(read_trace("bj"))
+null_columns <- sprintf("p[%d,0]", seq_along(loci))
+failure_columns <- sprintf("b[%d]", seq_along(loci))
+stopifnot(all(null_columns %in% names(pjk)), all(failure_columns %in% names(bj)))
+null <- summarize_draws(pjk[null_columns])
+failure <- summarize_draws(bj[failure_columns])
+order_loci <- order(null[, "Mean"])
+plot_loci <- function(summary, title, axis_label, labels) {
+  y <- seq_along(loci)
+  plot(summary[order_loci, "Mean"], y, type = "n", yaxt = "n",
+       ylim = range(y) + c(-0.5, 0.5), xlim = c(0, max(summary[, "Upper"])),
+       main = title, xlab = axis_label, ylab = "")
+  if (labels) axis(2, at = y, labels = loci[order_loci], las = 1)
+  segments(summary[order_loci, "Lower"], y, summary[order_loci, "Upper"], y, col = blue)
+  points(summary[order_loci, "Mean"], y, pch = 16, col = blue)
+}
+old_par <- par(mfrow = c(1, 2))
+par(mar = c(4.5, 5.2, 2.5, 1))
+plot_loci(null, "Null alleles", "Null allele frequency", TRUE)
+par(mar = c(4.5, 1.2, 2.5, 1))
+plot_loci(failure, "Genotyping failure", "Failure parameter", FALSE)
+par(old_par)
+```
+
+```{r locus-table}
+locus_table <- data.frame(
+  Locus = loci, "Null mean" = null[, "Mean"], "Null lower" = null[, "Lower"],
+  "Null upper" = null[, "Upper"], "Failure mean" = failure[, "Mean"],
+  "Failure lower" = failure[, "Lower"], "Failure upper" = failure[, "Upper"],
+  check.names = FALSE
+)
+knitr::kable(locus_table[rev(order_loci), ], digits = 3, row.names = FALSE)
+```
+
+
+## Population inbreeding summaries
+
+For each saved draw, the individual `f[i]` values were averaged within each
+sampling population. The resulting estimates describe each population's
+sampled individuals under the pooled INEst model, which shares allele
+frequencies across the sample. An INEst estimate based on allele frequencies
+within each population requires separate model fits.
+
+The table also shows the conventional within-population Nei FIS, calculated
+from the observed and expected heterozygosity in the project's existing
+population diversity analysis. That estimator uses the observed genotypes
+without a null-allele correction.
+
+```{r population, fig.height=7, fig.alt="Posterior mean individual inbreeding and credible interval by population"}
+structure_path <- file.path(data_dir, "microsatellite", "Physaria_globosa_structure_named.txt")
+structure_fields <- strsplit(trimws(readLines(structure_path)), "[[:space:]]+")
+structure_rows <- do.call(rbind, structure_fields[-1L])
+inest_rows <- as.matrix(read.table(genotypes, skip = number_of_loci + 1L))
+structure_genotypes <- structure_rows[, -(1:3), drop = FALSE]
+structure_genotypes[structure_genotypes == "-9"] <- "0"
+
+# Compare diploid genotypes without regard to allele order.
+stopifnot(identical(loci, structure_fields[[1L]]),
+          identical(dim(structure_genotypes), dim(inest_rows[, -1L])),
+          identical(inest_rows[, 1L], seq_len(nrow(structure_rows))),
+          identical(names(fi)[-1L], sprintf("f[%d]", seq_len(nrow(structure_rows)))))
+genotype_keys <- function(alleles) {
+  left <- alleles[, seq(1L, ncol(alleles), by = 2L), drop = FALSE]
+  right <- alleles[, seq(2L, ncol(alleles), by = 2L), drop = FALSE]
+  matrix(paste(pmin(left, right), pmax(left, right), sep = "/"), nrow(left))
+}
+structure_keys <- genotype_keys(structure_genotypes)
+inest_keys <- genotype_keys(inest_rows[, -1L])
+differences <- which(structure_keys != inest_keys, arr.ind = TRUE)
+stopifnot(nrow(differences) <= 1L)
+if (nrow(differences) == 1L) {
+  sample_row <- differences[1L, "row"]
+  distances <- rowSums(sweep(structure_keys, 2L, inest_keys[sample_row, ], "!="))
+  stopifnot(identical(which(distances == min(distances)), unname(sample_row)))
+  difference_note <- sprintf(
+    "The two input files differ at one genotype (%s, %s). The other loci uniquely match this individual to the same row.",
+    structure_rows[sample_row, 1L], loci[differences[1L, "col"]]
+  )
+} else {
+  difference_note <- "The genotype records agree across both input files."
+}
+
+population <- sub("_[0-9]+$", "", structure_rows[, 1L])
+groups <- split(seq_along(population), population)
+inbreeding_draws <- as.matrix(fi[-1L])
+population_draws <- lapply(groups, function(i) {
+  rowMeans(inbreeding_draws[, i, drop = FALSE])
+})
+population_summary <- summarize_draws(population_draws)
+diversity <- read.csv(file.path("..", "..", "results",
+                                "Physaria_globosa_population_diversity.csv"))
+diversity_rows <- match(names(groups), diversity$Population)
+stopifnot(!anyNA(diversity_rows), all(diversity$n[diversity_rows] == lengths(groups)))
+
+population_table <- data.frame(
+  Population = names(groups), n = lengths(groups),
+  "Pooled nfb mean" = population_summary[, "Mean"],
+  "95% lower" = population_summary[, "Lower"],
+  "95% upper" = population_summary[, "Upper"],
+  "Within-population Nei FIS" = diversity$FIS_GIS_Nei[diversity_rows],
+  check.names = FALSE
+)
+population_table <- population_table[order(population_table[["Pooled nfb mean"]]), ]
+y <- seq_len(nrow(population_table))
+old_par <- par(mar = c(4.5, 5.5, 2, 1))
+plot(population_table[["Pooled nfb mean"]], y, type = "n", yaxt = "n",
+     ylim = range(y) + c(-0.5, 0.5),
+     xlim = c(0, max(population_table[["95% upper"]])),
+     xlab = "Mean individual inbreeding under the pooled nfb model", ylab = "")
+axis(2, at = y, labels = population_table$Population, las = 1)
+abline(v = inbreeding["Avg(Fi)", "Mean"], col = "gray45", lty = 2)
+segments(population_table[["95% lower"]], y, population_table[["95% upper"]], y,
+         col = blue)
+points(population_table[["Pooled nfb mean"]], y, pch = 16, col = blue)
+par(old_par)
+```
+
+The dashed line marks the average across all sampled individuals.
+
+`r difference_note`
+
+```{r population-table}
+knitr::kable(population_table[rev(y), ], digits = 3, row.names = FALSE)
+```
+
+
+## Null allele frequencies by population
+
+These estimates use the `p[j,0]` draws from separate population `nfb` fits.
+The pooled run estimates one frequency per locus across all populations.
+
+```{r population-null, fig.height=7, fig.alt="Heatmap of posterior mean null allele frequency by locus and population"}
+population_dir <- file.path(data_dir, "microsatellite", "inest_by_population")
+population_null <- lapply(names(groups), function(pop) {
+  files <- Sys.glob(file.path(population_dir, paste0(pop, "_INEST*_nfb.pjk")))
+  if (!length(files)) return(NULL)
+
+  # Use the most recently modified output when repeated fits are present.
+  path <- files[order(file.info(files)$mtime, basename(files), decreasing = TRUE)][1L]
+  population_input <- file.path(population_dir, paste0(pop, "_INEST.txt"))
+  population_loci <- readLines(population_input, n = length(loci) + 1L)[-1L]
+  stopifnot(identical(population_loci, loci))
+  draws <- retain(read.delim(path, check.names = FALSE))
+  stopifnot(all(null_columns %in% names(draws)))
+  summary <- summarize_draws(draws[null_columns])
+  data.frame(Population = pop, Locus = loci, Posterior_mean = summary[, "Mean"],
+             Lower_95 = summary[, "Lower"], Upper_95 = summary[, "Upper"],
+             Output = basename(path), row.names = NULL)
+})
+available <- !vapply(population_null, is.null, logical(1))
+```
+
+`r sum(available)` of `r length(groups)` populations have a separate
+`nfb` output in the population input folder. This section uses the latest
+modified matching output for each population and the report's burn-in cutoff.
+
+```{r population-null-results, results='asis', fig.height=7, fig.alt="Heatmap of posterior mean null allele frequency by locus and population"}
+if (any(available)) {
+  estimates <- do.call(rbind, population_null[available])
+  posterior_means <- matrix(NA_real_, nrow = length(groups), ncol = length(loci),
+                            dimnames = list(names(groups), loci))
+  posterior_means[cbind(match(estimates$Population, names(groups)),
+                        match(estimates$Locus, loci))] <- estimates$Posterior_mean
+  palette <- hcl.colors(10, "Blues")
+  old_par <- par(mar = c(6, 5.5, 2, 1))
+  image(seq_along(loci), seq_along(groups), t(posterior_means),
+        zlim = c(0, 1), col = palette, axes = FALSE, xlab = "", ylab = "")
+  axis(1, at = seq_along(loci), labels = loci, las = 2)
+  axis(2, at = seq_along(groups), labels = names(groups), las = 1)
+  box()
+  legend("top", legend = c("0", "0.5", "1"), fill = palette[c(1, 5, 10)],
+         horiz = TRUE, bty = "n", inset = -0.045, xpd = TRUE)
+  par(old_par)
+  print(knitr::kable(estimates, digits = 3, row.names = FALSE))
+}
+if (any(!available)) {
+  cat("**Awaiting population fits:** ",
+      paste(names(groups)[!available], collapse = ", "), ".\n\n", sep = "")
+  cat("Save the separate `*_nfb.pjk` outputs alongside their population input files and knit the report to display the estimates.\n")
+}
+```
+
+## MCMC traces
+
+The vertical dashed line marks the burn-in cutoff. These traces can reveal
+drift or abrupt shifts within the saved chain. Independent chains are
+needed to assess agreement between runs.
+
+```{r traces, fig.height=6, fig.alt="Traces for mean inbreeding and log likelihood with a marked burn-in cutoff"}
+old_par <- par(mfrow = c(2, 1), mar = c(4.2, 4.4, 1.2, 1))
+iteration <- hyp[[1]] > 0
+plot(hyp[[1]][iteration] / 1e6, hyp$MeanF[iteration], type = "l",
+     col = blue, xlab = "Iteration (millions)", ylab = "MeanF")
+abline(v = params$burn_in / 1e6, lty = 2)
+plot(hyp[[1]][iteration] / 1e6, hyp$LogL[iteration], type = "l",
+     col = blue, xlab = "Iteration (millions)", ylab = "Log likelihood")
+abline(v = params$burn_in / 1e6, lty = 2)
+par(old_par)
+```

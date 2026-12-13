@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta name="viewport" content="initial-scale=1.0, user-scalable=no" />
+		<style type="text/css">
+			html { height: 100% }
+			body { height: 100%; margin: 0; padding: 0 }
+		</style>
+		<script type="text/javascript"
+			src="http://maps.googleapis.com/maps/api/js?key=AIzaSyD7-WIwhNGlOyJrqO3_SRMyUxtpiJVEKB0&sensor=true">
+		</script>
+		<script type="text/javascript">
+			function initialize() {
+				var mapOptions = {
+					center: new google.maps.LatLng(37.1956, -86.0168),
+					zoom: 3,
+					mapTypeId: google.maps.MapTypeId.SATELLITE
+				};
+				var map = new google.maps.Map(document.getElementById("map_canvas"),mapOptions);
+
+				var image1 = "images/blue.png";
+				var image2 = "images/green.png";
+				var image3 = "images/grey.png";
+				var image4 = "images/orange.png";
+				var image5 = "images/pink.png";
+				var image6 = "images/purple.png";
+				var image7 = "images/red.png";
+				var image8 = "images/yellow.png";
+				var image9 = "images/azure.png";
+				var image10 = "images/chartreuse.png";
+				var image11 = "images/bullet-black.png";
+				var image12 = "images/bullet-blue.png";
+				var image13 = "images/bullet-grey.png";
+				var image14 = "images/bullet-red.png";
+				var image15 = "images/bullet-yellow.png";
+
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(37.8209, -88.0033),
+					icon: image1,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(38.2231, -84.8567),
+					icon: image1,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(38.3157, -84.8088),
+					icon: image1,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(38.2089, -84.8852),
+					icon: image1,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(38.1114, -84.8765),
+					icon: image1,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(37.9702, -84.6983),
+					icon: image1,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(37.849, -84.4297),
+					icon: image1,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(36.3058, -85.9404),
+					icon: image2,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(36.3736, -86.172),
+					icon: image2,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(36.2084, -86.9801),
+					icon: image2,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(36.2132, -86.9619),
+					icon: image2,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(36.2421, -87.0421),
+					icon: image2,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(36.3942, -87.2623),
+					icon: image2,
+					map: map
+				});
+				var marker = new google.maps.Marker({
+					position: new google.maps.LatLng(36.5014, -87.318),
+					icon: image2,
+					map: map
+				});
+			}
+		</script>
+	</head>
+	<body onload="initialize()">
+		<div id="map_canvas" style="width:100%; height:100%"></div>
+	</body>
+</html>

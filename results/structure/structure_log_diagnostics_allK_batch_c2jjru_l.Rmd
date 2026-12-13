@@ -1,0 +1,177 @@
+---
+title: "STRUCTURE convergence across K | batch_c2jjru_l"
+output:
+  html_document:
+    self_contained: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, fig.width = 10, fig.height = 6)
+batch <- "../../results/structure_batches/batch_c2jjru_l"
+ids <- sprintf("%02d", 1:100)
+post <- 601:1600
+ks <- 1:13
+q_tol <- 0.01
+like_tol <- 10
+
+read_run <- function(k, id) {
+  stem <- file.path(batch, sprintf("K%02d_run%s", k, id))
+  lines <- readLines(paste0(stem, ".log"), warn = FALSE)
+  stopifnot(any(grepl("1000000 iterations + 600000 burnin", lines, fixed = TRUE)))
+  rows <- grep("^\\s*[0-9]+:\\s+", lines, value = TRUE)
+  end <- match(TRUE, grepl("^\\s*1600000:", rows))
+  if (is.na(end)) end <- length(rows)
+  fields <- strsplit(trimws(rows[seq_len(end)]), "\\s+")
+  iteration <- as.integer(sub(":$", "", vapply(fields, `[[`, "", 1)))
+  stopifnot(identical(iteration, seq_len(end) * 1000L))
+  trace <- t(vapply(fields, function(row) {
+    tokens <- row[seq_len(k + 2L) + 1L]
+    as.numeric(replace(tokens, tokens == "--", NA_character_))
+  }, numeric(k + 2L)))
+  stopifnot(all(is.finite(trace[which(iteration > 600000L), ])))
+  if (end < 1600L) trace <- rbind(trace, matrix(NA_real_, 1600L - end, ncol(trace)))
+  final <- paste0(stem, "_f")
+  lines <- readLines(final, warn = FALSE)
+  start <- match("Inferred ancestry of individuals:", trimws(lines))
+  rows <- lines[start + 1L + seq_len(349L)]
+  stopifnot(identical(as.integer(sub("^\\s*([0-9]+).*", "\\1", rows)), seq_len(349L)))
+  q <- do.call(rbind, strsplit(trimws(sub("^[^:]+:", "", rows)), "\\s+"))
+  stopifnot(ncol(q) == k)
+  q <- matrix(as.numeric(q), ncol = k)
+  stopifnot(all(is.finite(q)), all(abs(rowSums(q) - 1) <= 0.0005 * k + 1e-8))
+  list(trace = trace, q = q / rowSums(q), file = final)
+}
+
+distance_q <- function(a, b) {
+  k <- ncol(a)
+  cost <- as.matrix(stats::dist(rbind(t(a), t(b)), method = "manhattan"))[seq_len(k), k + seq_len(k), drop = FALSE] / nrow(a)
+  match <- clue::solve_LSAP(cost)
+  mean(cost[cbind(seq_len(k), as.integer(match))])
+}
+
+ess <- function(x) {
+  x <- x[is.finite(x)]
+  if (length(x) < 20L || sd(x) == 0) return(NA_real_)
+  rho <- as.numeric(acf(x, lag.max = length(x) - 1, plot = FALSE)$acf)
+  even <- seq(2L, length(rho), by = 2L)
+  pairs <- rho[even - 1L] + rho[even]
+  pairs <- head(pairs, match(TRUE, pairs <= 0, nomatch = length(pairs) + 1L) - 1L)
+  length(x) / max(1, -1 + 2 * sum(cummin(pairs)))
+}
+window_range <- function(x) {
+  means <- colMeans(matrix(x, nrow = 200))
+  diff(range(means, na.rm = TRUE))
+}
+smooth <- function(x) stats::filter(x, rep(1 / 51, 51))
+
+analyze <- function(k) {
+  runs <- lapply(ids, function(id) read_run(k, id))
+  like <- sapply(runs, function(run) run$trace[post, k + 2L])
+  alpha <- sapply(runs, function(run) run$trace[, 1L])
+  scores <- colMeans(like)
+  d <- matrix(0, length(ids), length(ids), dimnames = list(ids, ids))
+  for (i in 2:length(ids)) {
+    for (j in seq_len(i - 1L)) {
+      d[i, j] <- d[j, i] <- distance_q(runs[[i]]$q, runs[[j]]$q)
+    }
+  }
+  eligible <- which(max(scores, na.rm = TRUE) - scores <= like_tol)
+  groups <- list(eligible)
+  if (length(eligible) > 1L) {
+    clusters <- cutree(hclust(as.dist(d[eligible, eligible]), method = "complete"), h = q_tol)
+    groups <- unname(split(eligible, clusters))
+  }
+  best <- order(-lengths(groups), -vapply(groups, function(g) mean(scores[g]), 0))[1L]
+  selected <- groups[[best]]
+  list(k = k, runs = runs, like = like, alpha = alpha, scores = scores, d = d,
+       eligible = eligible, selected = selected)
+}
+analyses <- lapply(ks, analyze)
+summary <- do.call(rbind, lapply(analyses, function(a) {
+  data.frame(K = a$k, Runs = length(ids), High_band = length(a$eligible),
+             Selected = length(a$selected), Replicates = paste(ids[a$selected], collapse = ", "),
+             Best_LnLike = max(a$scores, na.rm = TRUE), Selected_mean_LnLike = mean(a$scores[a$selected]),
+             Selected_max_Q_difference = max(a$d[a$selected, a$selected]),
+             Overall_max_Q_difference = max(a$d))
+}))
+```
+
+**Jump to K:** `r paste(sprintf("[K = %d](#k-%d)", ks, ks), collapse = " · ")`
+
+## Summary {#summary}
+
+“High likelihood” means within **10 log-likelihood units** of the highest mean logged post-burn-in likelihood at the same K. Within that band, complete-linkage clustering groups runs whose pairwise ancestry differences are at most **1 percentage point** per individual and cluster. The largest group is selected, with ties broken by higher mean log likelihood. A group of one indicates that no other eligible run met the ancestry agreement rule for that solution.
+
+These are descriptive cutoffs for selecting comparable results. Stable traces and recurrence support reproducibility under these settings, while distinct stable bands or large ancestry differences indicate disagreement. At K = 1, ancestry agreement is automatic because every individual has one cluster.
+
+```{r summary}
+knitr::kable(summary, digits = 5, row.names = FALSE, col.names = c(
+  "K", "Runs", "Runs in high band", "Selected runs", "Replicate IDs",
+  "Best mean Ln Like", "Selected mean Ln Like",
+  "Max ancestry difference, selected", "Max ancestry difference, all runs"
+))
+```
+
+## Methods
+
+Each chain contributes 600 burn-in and 1,000 post-burn-in checkpoints logged every 1,000 iterations. Trace plots use 51-checkpoint rolling means, calculated separately for burn-in and sampling. The five-window range measures the spread across equal post-burn-in windows. ESS uses the reference report's initial positive and monotone sequence calculation for logged checkpoints. STRUCTURE suppresses likelihood during burn-in.
+
+Runs with incomplete likelihood traces are excluded from selection.
+
+The individual ancestry comparison includes all 349 individuals. For each pair of runs, the assignment algorithm finds the cluster-label match that minimizes the mean absolute difference across individuals and clusters. This gives the same objective as testing every permutation and works at larger K. Heatmaps use a common scale and show final ancestry estimates.
+
+```{r sections, results='asis'}
+heat_limit <- max(vapply(analyses, function(a) max(a$d), 0))
+palette <- hcl.colors(64, "YlOrRd", rev = TRUE)
+for (a in analyses) {
+  cat(sprintf("\n\n## K = %d {#k-%d}\n\n", a$k, a$k))
+  cat(sprintf("**Selected %d of 100 runs.** Replicates %s. The maximum pairwise ancestry difference across all runs is %.2f percentage points.\n\n",
+              length(a$selected), paste(ids[a$selected], collapse = ", "), 100 * max(a$d)))
+  cat("[Back to summary](#summary)\n\n")
+  colors <- rep("#A1AAB6", length(ids))
+  colors[a$selected] <- "#087F75"
+  ord <- order(a$scores, decreasing = TRUE)
+  cat("### Trace plots\n\n")
+  par(mfrow = c(2, 1), mar = c(4, 4.5, 2, 1))
+  matplot(post, apply(a$like, 2, smooth), type = "l", lty = 1, col = colors,
+          xlab = "Iteration (thousands)", ylab = "Log likelihood")
+  legend("bottomright", c("Selected solution", "Other runs"), col = c("#087F75", "#A1AAB6"),
+         lty = 1, bty = "n")
+  alpha_smooth <- apply(a$alpha, 2, function(x) c(smooth(x[1:600]), smooth(x[post])))
+  matplot(1:1600, alpha_smooth, type = "l", lty = 1, col = colors,
+          xlab = "Iteration (thousands)", ylab = "Alpha")
+  abline(v = 600, lty = 2)
+  cat("\n\n### Agreement in individual ancestry\n\n")
+  par(mfrow = c(1, 1), mar = c(4, 4, 3, 1))
+  image(1:100, 1:100, a$d[ord, rev(ord)], axes = FALSE,
+        xlab = "Replicate", ylab = "Replicate", col = palette, zlim = c(0, heat_limit), asp = 1)
+  axis(1, 1:100, ids[ord], las = 2, cex.axis = 0.8)
+  axis(2, 1:100, rev(ids[ord]), las = 1, cex.axis = 0.8)
+  box()
+  mtext(sprintf("Mean absolute ancestry difference: light = 0, dark = %.3f", heat_limit))
+  cat("\n\n### Per-replicate diagnostics\n\n")
+  tab <- data.frame(Replicate = ids, Selected = ifelse(seq_along(ids) %in% a$selected, "Yes", ""),
+                   Mean_LnLike = a$scores, LnLike_window_range = apply(a$like, 2, window_range),
+                   LnLike_ESS = apply(a$like, 2, ess), Mean_alpha = colMeans(a$alpha[post, ], na.rm = TRUE),
+                   Alpha_window_range = apply(a$alpha[post, ], 2, window_range),
+                   Alpha_ESS = apply(a$alpha[post, ], 2, ess))
+  print(knitr::kable(tab[ord, ], digits = 4, row.names = FALSE))
+  cat("\n\n")
+}
+```
+
+```{r export, include=FALSE}
+dest <- file.path(batch, "Highest_Likelihood_rep")
+dir.create(dest, showWarnings = FALSE)
+selected_files <- unlist(lapply(analyses, function(a) {
+  vapply(a$runs[a$selected], `[[`, "", "file")
+}))
+targets <- file.path(dest, basename(selected_files))
+existing <- file.exists(targets)
+if (any(existing)) {
+  stopifnot(identical(unname(tools::md5sum(selected_files[existing])),
+                      unname(tools::md5sum(targets[existing]))))
+}
+stopifnot(all(file.copy(selected_files[!existing], dest, overwrite = FALSE)))
+write.csv(summary, file.path(dest, "selection_summary.csv"), row.names = FALSE)
+```

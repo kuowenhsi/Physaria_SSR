@@ -1,0 +1,9 @@
+Model:       	nfb
+Avg(logl(X)):	-844.764
+Var(logl(X)):	53.655
+logl(Avg(X)):	-806.794
+DBar:        	1689.529
+Dhat:        	1613.587
+pD:          	75.942
+DIC:        	1765.471
+

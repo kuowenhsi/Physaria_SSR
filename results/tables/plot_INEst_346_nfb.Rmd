@@ -1,0 +1,103 @@
+---
+title: "Population 346 | Individual inbreeding"
+subtitle: "INEst nfb model, 1 July 2022"
+output:
+  html_document:
+    toc: true
+    code_folding: hide
+    self_contained: true
+params:
+  burn_in: 5000
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.width = 9, fig.height = 4.5, dpi = 120)
+input <- file.path("..", "..", "data", "346_INEST_INEst_1-Jul-2022_2-16-33 PM_nfb.fi")
+trace <- read.delim(input, check.names = FALSE)
+iteration <- trace$NIt
+fi <- as.matrix(trace[-1L])
+stopifnot(identical(colnames(fi), sprintf("f[%d]", seq_len(ncol(fi)))),
+          !anyNA(iteration), all(diff(iteration) > 0), all(fi >= 0 & fi <= 1),
+          is.finite(params$burn_in), params$burn_in >= 0)
+keep <- iteration > params$burn_in
+stopifnot(sum(keep) > 1L)
+post <- fi[keep, , drop = FALSE]
+interval <- function(x) unname(quantile(x, c(0.025, 0.975)))
+bounds <- t(apply(post, 2, interval))
+individual <- data.frame(Individual = colnames(post), Mean = colMeans(post),
+                         Lower = bounds[, 1L], Upper = bounds[, 2L])
+individual <- individual[order(individual$Mean), ]
+sample_mean <- rowMeans(fi)
+sample_bounds <- interval(sample_mean[keep])
+sample_estimate <- mean(sample_mean[keep])
+blue <- "#176B82"
+```
+
+The file contains MCMC draws for **`r ncol(fi)` individuals**, identified here
+by their INEst column labels. The chain ends at iteration
+`r format(max(iteration), big.mark = ",")`.
+This report discards draws through iteration
+`r format(params$burn_in, big.mark = ",")` and retains
+`r format(sum(keep), big.mark = ",")` draws. The burn-in is a configurable
+analysis choice. Intervals use the 2.5th and 97.5th percentiles.
+
+## Individual inbreeding
+
+The points show posterior means and the lines show 95% credible intervals.
+The dashed reference line is the posterior mean across the sampled individuals.
+
+```{r individuals, fig.height=7, fig.alt="Ranked posterior means and 95 percent credible intervals for the 24 individuals"}
+y <- seq_len(nrow(individual))
+par(mar = c(4.5, 5, 1, 1))
+plot(individual$Mean, y, type = "n", yaxt = "n",
+     xlim = c(0, max(individual$Upper)), xlab = "Inbreeding coefficient", ylab = "")
+axis(2, at = y, labels = individual$Individual, las = 1)
+abline(v = sample_estimate, lty = 2, col = "gray45")
+segments(individual$Lower, y, individual$Upper, y, col = blue)
+points(individual$Mean, y, pch = 16, col = blue)
+```
+
+```{r table}
+knitr::kable(individual[rev(y), ], digits = 3, row.names = FALSE,
+             col.names = c("Individual", "Posterior mean", "95% lower", "95% upper"))
+```
+
+## Average across sampled individuals
+
+The mean of the individual coefficients was calculated at each retained draw.
+Its posterior mean was **`r sprintf("%.3f", sample_estimate)`** with a 95%
+credible interval of **`r sprintf("%.3f", sample_bounds[1])` to
+`r sprintf("%.3f", sample_bounds[2])`**. This is the draw-wise average of the
+sampled individuals' coefficients. INEst reports its model-estimated population
+mean separately as `MeanF` in the companion `.hyp` file.
+
+```{r posterior, fig.alt="Posterior density of mean individual inbreeding"}
+plot(density(sample_mean[keep]), col = blue, lwd = 2, main = "",
+     xlab = "Mean inbreeding across sampled individuals")
+abline(v = sample_estimate, col = blue, lwd = 2)
+abline(v = sample_bounds, col = blue, lty = 2)
+```
+
+## MCMC traces
+
+The vertical dashed lines mark the burn-in cutoff. Iteration zero is the
+initial state and is omitted from these plots. The traces show one saved chain.
+
+```{r traces, fig.alt="MCMC trace for average individual inbreeding"}
+saved <- iteration > 0
+plot(iteration[saved], sample_mean[saved], type = "l", col = blue,
+     xlab = "Iteration", ylab = "Mean inbreeding across individuals")
+abline(v = params$burn_in, lty = 2)
+```
+
+```{r individual-traces, fig.height=10, fig.alt="MCMC traces for all individual inbreeding coefficients"}
+par(mfrow = c(6, 4), mar = c(1.7, 2.6, 1.6, 0.6), oma = c(2.3, 0, 0, 0))
+for (i in seq_len(ncol(fi))) {
+  plot(iteration[saved], fi[saved, i], type = "l", col = blue,
+       main = colnames(fi)[i], ylim = c(0, 1), xlab = "", ylab = "",
+       xaxt = "n", cex.main = 0.9)
+  axis(1, at = c(0, 25000, 50000), labels = c("0", "25k", "50k"), cex.axis = 0.75)
+  abline(v = params$burn_in, lty = 2)
+}
+mtext("Iteration", side = 1, outer = TRUE, line = 0.8)
+```

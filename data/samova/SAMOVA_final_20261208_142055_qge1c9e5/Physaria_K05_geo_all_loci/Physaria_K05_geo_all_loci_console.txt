@@ -1,0 +1,175 @@
+Define the genetic structure of populations by simulated annealing
+-------------------------------
+SAMOVA 2.0 implements an approach to define groups of populations that are 
+geographically homogeneous and maximally differentiated from each other. 
+The method is based on a simulated annealing procedure that aims at maximizing 
+the proportion of total genetic variance due to differences between groups of 
+populations (SAMOVA, Spatial Analysis of MOlecular VAriance).
+SAMOVA 2.0 can also be used to identify groups of populations that are
+maximally differentiated WITHOUT geographical constraint (the populations 
+in the groups are not necessarily adjacent) 
+-------------------------------
+
+
+---------------------------------
+Comparing input files
+      1 [main] arlecore35_first 12020 find_fast_cwd: WARNING: Couldn't compute FAST_CWD pointer.  Please report this problem to
+the public mailing list cygwin@cygwin.com
+Opening Project...
+ Computations are over
+Arlecore terminated gracefully
+
+
+-------- WITH GEO --------
+
+
+SA process: 0
+SA process: 1
+SA process: 2
+SA process: 3
+SA process: 4
+SA process: 5
+SA process: 6
+SA process: 7
+SA process: 8
+SA process: 9
+SA process: 10
+SA process: 11
+SA process: 12
+SA process: 13
+SA process: 14
+SA process: 15
+SA process: 16
+SA process: 17
+SA process: 18
+SA process: 19
+SA process: 20
+SA process: 21
+SA process: 22
+SA process: 23
+SA process: 24
+SA process: 25
+SA process: 26
+SA process: 27
+SA process: 28
+SA process: 29
+SA process: 30
+SA process: 31
+SA process: 32
+SA process: 33
+SA process: 34
+SA process: 35
+SA process: 36
+SA process: 37
+SA process: 38
+SA process: 39
+SA process: 40
+SA process: 41
+SA process: 42
+SA process: 43
+SA process: 44
+SA process: 45
+SA process: 46
+SA process: 47
+SA process: 48
+SA process: 49
+SA process: 50
+SA process: 51
+SA process: 52
+SA process: 53
+SA process: 54
+SA process: 55
+SA process: 56
+SA process: 57
+SA process: 58
+SA process: 59
+SA process: 60
+SA process: 61
+SA process: 62
+SA process: 63
+SA process: 64
+SA process: 65
+SA process: 66
+SA process: 67
+SA process: 68
+SA process: 69
+SA process: 70
+SA process: 71
+SA process: 72
+SA process: 73
+SA process: 74
+SA process: 75
+SA process: 76
+SA process: 77
+SA process: 78
+SA process: 79
+SA process: 80
+SA process: 81
+SA process: 82
+SA process: 83
+SA process: 84
+SA process: 85
+SA process: 86
+SA process: 87
+SA process: 88
+SA process: 89
+SA process: 90
+SA process: 91
+SA process: 92
+SA process: 93
+SA process: 94
+SA process: 95
+SA process: 96
+SA process: 97
+SA process: 98
+SA process: 99
+      1 [main] arlecore35_final 41888 find_fast_cwd: WARNING: Couldn't compute FAST_CWD pointer.  Please report this problem to
+the public mailing list cygwin@cygwin.com
+Opening Project...
+0% : Opening Project...
+2% : Computing population genetic structure...
+5% : Computing population genetic structure...
+7% : Computing population genetic structure...
+10% : Computing population genetic structure...
+12% : Computing population genetic structure...
+15% : Computing population genetic structure...
+17% : Computing population genetic structure...
+20% : Computing population genetic structure...
+22% : Computing population genetic structure...
+25% : Computing population genetic structure...
+27% : Computing population genetic structure...
+30% : Computing population genetic structure...
+32% : Computing population genetic structure...
+35% : Computing population genetic structure...
+37% : Computing population genetic structure...
+40% : Computing population genetic structure...
+42% : Computing population genetic structure...
+45% : Computing population genetic structure...
+47% : Computing population genetic structure...
+50% : Computing population genetic structure...
+52% : Computing population genetic structure...
+55% : Computing population genetic structure...
+57% : Computing population genetic structure...
+60% : Computing population genetic structure...
+62% : Computing population genetic structure...
+65% : Computing population genetic structure...
+67% : Computing population genetic structure...
+70% : Computing population genetic structure...
+72% : Computing population genetic structure...
+75% : Computing population genetic structure...
+77% : Computing population genetic structure...
+80% : Computing population genetic structure...
+82% : Computing population genetic structure...
+85% : Computing population genetic structure...
+87% : Computing population genetic structure...
+90% : Computing population genetic structure...
+92% : Computing population genetic structure...
+95% : Computing population genetic structure...
+97% : Computing population genetic structure...
+100% : Computing population genetic structure...
+ Computations are over
+Arlecore terminated gracefully
+
+-----------------------------
+SAMOVA2 terminated gracefully
+Enter any character to end

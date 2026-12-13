@@ -1,0 +1,135 @@
+---
+title: "STRUCTURE Harvester | selected runs from batch_c2jjru_l"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    self_contained: true
+    code_folding: hide
+---
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+
+report_dir <- dirname(knitr::current_input(dir = TRUE))
+repo_root <- normalizePath(file.path(report_dir, "..", ".."), mustWork = FALSE)
+
+harvester_dir <- file.path(repo_root, "results", "structure_batches",
+                           "batch_c2jjru_l", "unique_seeds", "Highest_Likelihood_rep", "harvester")
+summary_file <- file.path(harvester_dir, "summary.txt")
+```
+
+## Run summary
+
+This report summarizes the selected unique-seed runs from batch_c2jjru_l. K is the number of genetic clusters specified for a STRUCTURE run. The selection used mean post-burn-in log likelihood and agreement in ancestry estimates. The plots summarize Harvester’s estimated LnP(Data) for those selected runs.
+
+```{r helpers}
+extract_table_block <- function(path, header_pattern) {
+  lines <- readr::read_lines(path)
+  header_idx <- grep(header_pattern, lines)
+  if (length(header_idx) == 0) {
+    stop("Could not find table header matching: ", header_pattern)
+  }
+  start_idx <- header_idx[1] + 1
+  end_candidates <- which(seq_along(lines) > start_idx & (lines == "" | str_detect(lines, "^##########") | str_detect(lines, "^Software written")))
+  end_idx <- if (length(end_candidates) > 0) min(end_candidates) - 1 else length(lines)
+  lines[start_idx:end_idx]
+}
+
+summary_k <- readr::read_tsv(
+  I(extract_table_block(summary_file, "^# K\\tReps\\tmean est\\. LnP\\(Data\\)")),
+  col_names = c("K", "Reps", "mean_lnP", "sd_lnP"),
+  show_col_types = FALSE
+) %>%
+  mutate(sd_lnP = if_else(Reps > 1L, sd_lnP, NA_real_))
+
+summary_runs <- readr::read_tsv(
+  I(extract_table_block(summary_file, "^# File name\\tRun #\\tK\\tEst\\. Ln prob\\. of data")),
+  col_names = c("file_name", "run_number", "K", "est_lnP", "mean_llh", "var_llh"),
+  show_col_types = FALSE
+) %>%
+  mutate(run_number = as.integer(run_number))
+
+stopifnot(nrow(summary_runs) == nrow(read.csv(file.path(dirname(harvester_dir), "selected_files.csv"))), all(sort(summary_k$K) == 1:13),
+          all(as.integer(table(summary_runs$K)) == summary_k$Reps))
+knitr::kable(summary_k, digits = 3, col.names = c("K", "Selected runs", "Mean LnP(Data)", "SD LnP(Data)"))
+```
+
+## Mean LnP(Data) Across K
+
+```{r mean-lnp, fig.width=9, fig.height=6}
+best_mean_lnp <- summary_k %>%
+  slice_max(order_by = mean_lnP, n = 1, with_ties = FALSE)
+
+ggplot(summary_k, aes(x = K, y = mean_lnP)) +
+  geom_line(color = "#2c7fb8", linewidth = 0.7) +
+  geom_point(color = "#2c7fb8", size = 2.2) +
+  geom_errorbar(aes(ymin = mean_lnP - sd_lnP, ymax = mean_lnP + sd_lnP), width = 0.15, color = "#2c7fb8", na.rm = TRUE) +
+  geom_point(data = best_mean_lnp, color = "#d95f02", size = 3) +
+  labs(
+    title = "Mean estimated LnP(Data) across K",
+    subtitle = "Error bars show one standard deviation where at least two runs were selected",
+    x = "K",
+    y = "Mean estimated LnP(Data)"
+  ) +
+  scale_x_continuous(breaks = summary_k$K, limits = range(summary_k$K) + c(-0.5, 0.5)) +
+  theme_minimal(base_size = 11)
+```
+
+## Replicate-specific LnP(Data)
+
+```{r run-lnp, fig.width=9, fig.height=6}
+ggplot(summary_runs, aes(x = K, y = est_lnP)) +
+  geom_point(position = position_jitter(width = 0.14, height = 0, seed = 42), size = 1.8, alpha = 0.5, color = "#7570b3") +
+  geom_line(
+    data = summary_k,
+    aes(x = K, y = mean_lnP),
+    inherit.aes = FALSE,
+    color = "#1b9e77",
+    linewidth = 0.7
+  ) +
+  geom_point(
+    data = summary_k,
+    aes(x = K, y = mean_lnP),
+    inherit.aes = FALSE,
+    color = "#1b9e77",
+    size = 2.2
+  ) +
+  labs(
+    title = "Replicate-specific estimated LnP(Data)",
+    subtitle = "Purple points are individual runs; green line is the mean by K",
+    x = "K",
+    y = "Estimated LnP(Data)"
+  ) +
+  scale_x_continuous(breaks = summary_k$K, limits = range(summary_k$K) + c(-0.5, 0.5)) +
+  theme_minimal(base_size = 11)
+```
+
+## Selected Replicates by K
+
+```{r selected-counts, fig.width=9, fig.height=6}
+ggplot(summary_k, aes(x = K, y = Reps)) +
+  geom_col(fill = "#1b9e77") +
+  scale_x_continuous(breaks = summary_k$K) +
+  labs(x = "K", y = "Selected runs") +
+  theme_minimal(base_size = 11)
+```
+
+## Run-to-run Variability
+
+```{r sd-lnp, fig.width=9, fig.height=6}
+ggplot(filter(summary_k, Reps > 1L), aes(x = K, y = sd_lnP)) +
+  geom_col(fill = "#636363", alpha = 0.9) +
+  labs(
+    title = "Run-to-run variability by K",
+    subtitle = "SD is shown for K values with at least two selected runs",
+    x = "K",
+    y = "SD of estimated LnP(Data)"
+  ) +
+  scale_x_continuous(breaks = summary_k$K, limits = range(summary_k$K) + c(-0.5, 0.5)) +
+  theme_minimal(base_size = 11)
+```
+
+## Interpretation
+
+Mean estimated LnP(Data) is highest at **K = `r best_mean_lnp$K`** in the selected subset. The plots describe the selected runs at each K. Use the convergence report to assess how often those solutions recurred across the full set of independent runs. 

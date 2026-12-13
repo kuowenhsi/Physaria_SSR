@@ -1,0 +1,8 @@
+The upper triangle shows Weir-Cockerham FST (1984) from hierfstat::pairwise.WCfst().
+The lower triangle shows Nei's corrected GST (1987), the estimator described for GenoDive's G'st (Nei).
+Diversity components come from hierfstat::basic.stats(). Multilocus GST is sum(Dstp) / sum(Htp).
+The panel contains 18 loci and excludes EX_01 and incomplete diploid genotypes.
+Each GST pair uses loci scored in both populations with a harmonic mean sample size above one.
+Loci fixed for the same allele contribute zero to both sums and have undefined per-locus GST.
+The number of loci per GST pair ranged from 18 to 18
+hierfstat version: 0.5.11

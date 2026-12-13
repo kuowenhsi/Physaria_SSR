@@ -1,0 +1,195 @@
+---
+title: "Appendix 1. STRUCTURE analysis across values of K"
+output:
+  html_document:
+    self_contained: true
+---
+
+<style>
+.main-container {
+  max-width: 780px;
+  padding-bottom: 2rem;
+}
+h1.title {
+  font-size: 28px;
+  line-height: 1.25;
+  margin-bottom: 1rem;
+}
+table caption {
+  caption-side: top;
+  color: inherit;
+  text-align: left;
+}
+.table > thead > tr > th {
+  border-bottom: 1px solid #333;
+}
+.table > tbody > tr:last-child > td {
+  border-bottom: 1px solid #333;
+}
+.figure {
+  margin: 2rem 0;
+  break-inside: avoid;
+}
+.figure img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+}
+.figure .caption {
+  margin: 0.5rem 0 0;
+}
+</style>
+
+```{r setup, include=FALSE}
+library(tidyverse)
+
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 7, fig.height = 4.3, dpi = 300,
+                      out.width = "100%")
+
+report_dir <- dirname(knitr::current_input(dir = TRUE))
+repo_root <- normalizePath(file.path(report_dir, "..", ".."), mustWork = FALSE)
+
+harvester_dir <- file.path(repo_root, "results", "structure_batches",
+                           "batch_c2jjru_l", "harvester")
+summary_file <- file.path(harvester_dir, "summary.txt")
+evanno_file <- file.path(harvester_dir, "evanno.txt")
+
+extract_table_block <- function(path, header_pattern) {
+  lines <- readr::read_lines(path)
+  header_idx <- grep(header_pattern, lines)
+  if (length(header_idx) == 0) {
+    stop("Could not find table header matching: ", header_pattern)
+  }
+  start_idx <- header_idx[1] + 1
+  end_candidates <- which(seq_along(lines) > start_idx & (lines == "" | str_detect(lines, "^##########") | str_detect(lines, "^Software written")))
+  end_idx <- if (length(end_candidates) > 0) min(end_candidates) - 1 else length(lines)
+  lines[start_idx:end_idx]
+}
+
+summary_k <- readr::read_tsv(
+  I(extract_table_block(summary_file, "^# K\\tReps\\tmean est\\. LnP\\(Data\\)")),
+  col_names = c("K", "Reps", "mean_lnP", "sd_lnP"),
+  show_col_types = FALSE
+)
+
+summary_runs <- readr::read_tsv(
+  I(extract_table_block(summary_file, "^# File name\\tRun #\\tK\\tEst\\. Ln prob\\. of data")),
+  col_names = c("file_name", "run_number", "K", "est_lnP", "mean_llh", "var_llh"),
+  show_col_types = FALSE
+) %>%
+  mutate(run_number = as.integer(run_number))
+
+evanno <- readr::read_tsv(
+  I(extract_table_block(evanno_file, "^# K\\tReps\\tMean LnP\\(K\\)")),
+  col_names = c("K", "Reps", "Mean_LnP_K", "Stdev_LnP_K", "Ln_prime", "Abs_Ln_double_prime", "Delta_K"),
+  na = c("NA"),
+  show_col_types = FALSE
+)
+
+best_mean_lnp <- summary_k %>%
+  slice_max(order_by = mean_lnP, n = 1, with_ties = FALSE)
+delta_k <- evanno %>% filter(is.finite(Delta_K))
+best_delta_k <- delta_k %>%
+  slice_max(order_by = Delta_K, n = 1, with_ties = FALSE)
+
+k_axis <- scale_x_continuous(breaks = summary_k$K,
+                             limits = range(summary_k$K) + c(-0.5, 0.5),
+                             expand = expansion(mult = 0))
+likelihood_axis <- scale_y_continuous(labels = scales::label_comma())
+theme_set(
+  theme_bw(base_size = 12) +
+    theme(panel.grid.minor = element_blank(),
+          panel.grid.major.x = element_blank())
+)
+```
+
+STRUCTURE Harvester summarized variation in the estimated log probability of
+the data, LnP(Data), across values of *K*, the number of genetic clusters
+specified for a STRUCTURE run.
+
+```{r evanno-table}
+knitr::kable(
+  evanno,
+  caption = "**Table S4.** STRUCTURE Harvester summary and Evanno statistics by *K*.",
+  digits = 3,
+  format.args = list(digits = 10),
+  row.names = FALSE,
+  col.names = c("K", "Replicates", "Mean LnP(Data)", "SD LnP(Data)",
+                "First difference", "Absolute second difference", "ΔK")
+)
+```
+
+*Note.* SD is the standard deviation across replicate runs. The first and
+absolute second differences are calculated from mean LnP(Data). Evanno Δ*K*
+is the absolute second difference divided by the SD and requires a neighboring
+*K* on both sides. NA denotes an undefined value.
+
+```{r mean-lnp}
+#| fig.cap: >-
+#|   **Figure S1.** Mean estimated log probability of the data, LnP(Data), by
+#|   number of genetic clusters (*K*). Points show the mean across replicate
+#|   STRUCTURE runs, and error bars extend one standard deviation above and
+#|   below the mean. The open diamond marks the highest mean.
+ggplot(summary_k, aes(x = K, y = mean_lnP)) +
+  geom_line(linewidth = 0.5) +
+  geom_errorbar(aes(ymin = mean_lnP - sd_lnP, ymax = mean_lnP + sd_lnP),
+                width = 0.2, linewidth = 0.4) +
+  geom_point(size = 2) +
+  geom_point(data = best_mean_lnp, shape = 23, fill = "white",
+             size = 3, stroke = 0.8) +
+  labs(x = "Number of genetic clusters (K)", y = "Mean estimated LnP(Data)") +
+  k_axis +
+  likelihood_axis
+```
+
+```{r run-lnp}
+#| fig.cap: >-
+#|   **Figure S2.** Estimated log probability of the data, LnP(Data), for
+#|   individual STRUCTURE runs by number of genetic clusters (*K*). Gray
+#|   points represent individual replicates and are jittered horizontally to
+#|   reduce overlap. Black diamonds and the connecting line show the mean at
+#|   each *K*.
+ggplot(summary_runs, aes(x = K, y = est_lnP)) +
+  geom_point(position = position_jitter(width = 0.14, height = 0, seed = 42),
+             color = "grey45", size = 1.35, alpha = 0.45) +
+  geom_line(data = summary_k, aes(y = mean_lnP), linewidth = 0.5) +
+  geom_point(data = summary_k, aes(y = mean_lnP), shape = 18, size = 2.7) +
+  labs(x = "Number of genetic clusters (K)", y = "Estimated LnP(Data)") +
+  k_axis +
+  likelihood_axis
+```
+
+```{r delta-k}
+#| fig.cap: >-
+#|   **Figure S3.** Evanno Δ*K* by number of genetic clusters (*K*).
+#|   The black bar marks the highest Δ*K*. The lowest and highest tested
+#|   values of *K* have no bars because Δ*K* requires a neighboring value
+#|   on both sides.
+ggplot(delta_k, aes(x = K, y = Delta_K)) +
+  geom_col(width = 0.65, fill = "grey55") +
+  geom_col(data = best_delta_k, width = 0.65, fill = "black") +
+  labs(x = "Number of genetic clusters (K)", y = expression("Evanno " * Delta * italic(K))) +
+  k_axis +
+  scale_y_continuous(labels = scales::label_comma(),
+                     expand = expansion(mult = c(0, 0.05)))
+```
+
+```{r sd-lnp}
+#| fig.cap: >-
+#|   **Figure S4.** Variation in the estimated log probability of the data,
+#|   LnP(Data), across replicate STRUCTURE runs. Each bar shows the standard
+#|   deviation at one value of *K*, the number of genetic clusters.
+ggplot(summary_k, aes(x = K, y = sd_lnP)) +
+  geom_col(width = 0.65, fill = "grey45") +
+  labs(x = "Number of genetic clusters (K)", y = "SD of estimated LnP(Data)") +
+  k_axis +
+  scale_y_continuous(labels = scales::label_comma(),
+                     expand = expansion(mult = c(0, 0.05)))
+```
+
+The highest mean estimated LnP(Data) occurred at *K* = `r best_mean_lnp$K`
+(Figure S1). Evanno Δ*K* peaked at *K* = `r best_delta_k$K`
+(Δ*K* = `r format(round(best_delta_k$Delta_K, 2), big.mark = ",")`),
+indicating where the mean LnP(Data) changed most sharply relative to
+variation among replicate runs (Figure S3).
